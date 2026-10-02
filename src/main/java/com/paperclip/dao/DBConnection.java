@@ -1,20 +1,22 @@
 package com.paperclip.dao;
 
 import java.io.InputStream;
+import java.net.URI;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
 /**
- * Database connection manager for Supabase (PostgreSQL) using JDBC.
- * Reads connection settings from environment variables or classpath resources (db.properties) with robust fallbacks.
+ * Database connection manager for Supabase Cloud using JDBC.
+ * Reads connection settings from environment variables (SUPABASE_DB_URL, DATABASE_URL)
+ * or classpath resources (db.properties). Supports both standard Supabase URIs and JDBC URLs.
  */
 public class DBConnection {
 
-    private static String jdbcUrl = "jdbc:postgresql://localhost:5432/ai_orchestrator_db";
-    private static String dbUsername = "postgres";
-    private static String dbPassword = "root";
+    private static String jdbcUrl = "";
+    private static String dbUsername = "";
+    private static String dbPassword = "";
     private static String dbDriver = "org.postgresql.Driver";
 
     static {
@@ -33,9 +35,6 @@ public class DBConnection {
                 if (props.getProperty("db.password") != null) {
                     dbPassword = props.getProperty("db.password").trim();
                 }
-                if (props.getProperty("db.driver") != null && !props.getProperty("db.driver").trim().isEmpty()) {
-                    dbDriver = props.getProperty("db.driver").trim();
-                }
             }
 
             // Priority 2: Override with Supabase Cloud environment variables if present
@@ -45,7 +44,6 @@ public class DBConnection {
             }
             if (envSupabaseUrl != null && !envSupabaseUrl.trim().isEmpty()) {
                 jdbcUrl = envSupabaseUrl.trim();
-                dbDriver = "org.postgresql.Driver";
             }
 
             String envSupabaseUser = System.getenv("SUPABASE_DB_USER");
@@ -58,21 +56,40 @@ public class DBConnection {
                 dbPassword = envSupabasePass.trim();
             }
 
-            // Ensure PostgreSQL driver
-            if (jdbcUrl.startsWith("jdbc:postgresql:")) {
-                dbDriver = "org.postgresql.Driver";
+            // Convert standard Supabase URI (postgresql://user:pass@host:port/dbname) to JDBC URL
+            if (jdbcUrl.startsWith("postgresql://") || jdbcUrl.startsWith("postgres://")) {
+                try {
+                    URI uri = new URI(jdbcUrl);
+                    String userInfo = uri.getUserInfo();
+                    if (userInfo != null && userInfo.contains(":")) {
+                        String[] parts = userInfo.split(":", 2);
+                        if (dbUsername.isEmpty()) dbUsername = parts[0];
+                        if (dbPassword.isEmpty()) dbPassword = parts[1];
+                    }
+                    String host = uri.getHost();
+                    int port = uri.getPort() != -1 ? uri.getPort() : 5432;
+                    String path = uri.getPath();
+                    if (path == null || path.isEmpty() || path.equals("/")) path = "/postgres";
+                    
+                    jdbcUrl = "jdbc:postgresql://" + host + ":" + port + path + "?sslmode=require";
+                } catch (Exception uriEx) {
+                    jdbcUrl = "jdbc:" + jdbcUrl;
+                }
             }
 
             Class.forName(dbDriver);
         } catch (Exception e) {
-            System.err.println("DBConnection Initialization Warning: " + e.getMessage());
+            System.err.println("Supabase DBConnection Initialization Warning: " + e.getMessage());
         }
     }
 
     /**
-     * Obtains a new connection to the Supabase / PostgreSQL database.
+     * Obtains a new connection to the Supabase Cloud database.
      */
     public static Connection getConnection() throws SQLException {
+        if (jdbcUrl == null || jdbcUrl.trim().isEmpty()) {
+            throw new SQLException("Supabase connection URL is not configured. Please set SUPABASE_DB_URL or update src/main/resources/db.properties.");
+        }
         return DriverManager.getConnection(jdbcUrl, dbUsername, dbPassword);
     }
 

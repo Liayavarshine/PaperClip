@@ -257,9 +257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function loadFilterOptions() {
     try {
-        const [pRes, aRes] = await Promise.all([fetch('/api/projects'), fetch('/api/agents')]);
-        const pData = await pRes.json();
-        const aData = await aRes.json();
+        const [pData, aData] = await Promise.all([fetchJsonSafe('/api/projects'), fetchJsonSafe('/api/agents')]);
 
         globalProjects = pData.projects || [];
         globalAgents = aData.agents || [];
@@ -294,8 +292,7 @@ async function loadTasks() {
     if (aId) url += `agentId=${aId}&`;
 
     try {
-        const res = await fetch(url);
-        const data = await res.json();
+        const data = await fetchJsonSafe(url);
         renderTasks(data.tasks || []);
     } catch (e) {
         console.error('Failed to load tasks:', e);

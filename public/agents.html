@@ -205,8 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function loadAgents() {
     try {
-        const res = await fetch('/api/agents');
-        const data = await res.json();
+        const data = await fetchJsonSafe('/api/agents');
         globalAgents = data.agents || [];
         document.getElementById('agentCountBadge').textContent = globalAgents.length;
 

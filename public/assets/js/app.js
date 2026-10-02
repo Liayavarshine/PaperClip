@@ -159,3 +159,33 @@ function parseSimpleMarkdown(markdown) {
 
     return html;
 }
+
+/**
+ * Safe fetch JSON wrapper with descriptive error guidance
+ */
+async function fetchJsonSafe(url, options) {
+    let res;
+    try {
+        res = await fetch(url, options);
+    } catch (netErr) {
+        throw new Error('Network error: Cannot reach server. Please run "node server.js" and open http://localhost:3000.');
+    }
+
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok) {
+        let msg = `Server returned HTTP ${res.status}`;
+        try {
+            const err = await res.json();
+            if (err && (err.error || err.message)) msg = err.error || err.message;
+        } catch (e) {
+            msg += '. If you opened this file via VS Code Live Server (port 5500), please run "node server.js" and open http://localhost:3000 instead.';
+        }
+        throw new Error(msg);
+    }
+
+    if (!contentType.includes('application/json')) {
+        throw new Error('API returned an HTML response instead of JSON. You are likely viewing this file via VS Code Live Server (port 5500) which cannot execute backend APIs. Please run "node server.js" in your terminal and open http://localhost:3000 instead.');
+    }
+
+    return res.json();
+}

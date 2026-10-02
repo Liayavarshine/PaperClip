@@ -130,8 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function loadApprovals() {
     try {
-        const res = await fetch('/api/approvals');
-        const data = await res.json();
+        const data = await fetchJsonSafe('/api/approvals');
         
         const pending = data.pending || [];
         const history = data.history || [];

@@ -238,8 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function loadTaskSelectOptions() {
     try {
-        const res = await fetch('/api/tasks');
-        const data = await res.json();
+        const data = await fetchJsonSafe('/api/tasks');
         const sel = document.getElementById('ajaxTaskIdSelect');
         const tasks = data.tasks || [];
         if (!tasks.length) {

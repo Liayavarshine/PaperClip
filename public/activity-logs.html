@@ -133,8 +133,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function loadAgentsForFilter() {
     try {
-        const res = await fetch('/api/agents');
-        const data = await res.json();
+        const data = await fetchJsonSafe('/api/agents');
         const sel = document.getElementById('filterAgent');
         sel.innerHTML = '<option value="">-- All AI Agents --</option>' + 
             (data.agents || []).map(a => `<option value="${a.agent_id}">${a.name} (${a.role})</option>`).join('');
@@ -152,8 +151,7 @@ async function loadLogs() {
     if (status && status !== 'ALL') url += `status=${status}&`;
 
     try {
-        const res = await fetch(url);
-        const data = await res.json();
+        const data = await fetchJsonSafe(url);
         renderLogs(data.activities || []);
     } catch (e) {
         console.error('Failed to load activity logs:', e);

@@ -1,27 +1,82 @@
 /**
- * Supabase Database Client for Vercel Serverless Functions
- * Supports both PostgreSQL connection pool and Supabase JS SDK.
+ * Supabase Database & Storage Client for Vercel Serverless Functions
+ * Connects directly to Supabase Cloud via Supabase JS SDK and Supabase Connection Pooler.
  */
 
+const fs = require('fs');
+const path = require('path');
 const { Pool } = require('pg');
+const { parse } = require('pg-connection-string');
+const { createClient } = require('@supabase/supabase-js');
 
+// Auto-load .env file if running in local environment without Vercel CLI
+if (!process.env.DATABASE_URL && !process.env.SUPABASE_DB_URL) {
+  try {
+    const envPath = path.resolve(__dirname, '../.env');
+    if (fs.existsSync(envPath)) {
+      const lines = fs.readFileSync(envPath, 'utf8').split('\n');
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed && !trimmed.startsWith('#')) {
+          const idx = trimmed.indexOf('=');
+          if (idx !== -1) {
+            const key = trimmed.substring(0, idx).trim();
+            const val = trimmed.substring(idx + 1).trim();
+            if (!process.env[key]) process.env[key] = val;
+          }
+        }
+      }
+    }
+  } catch (e) {
+    // Ignore read error
+  }
+}
+
+// 1. Supabase JS Client (for Supabase Storage, Auth, and SDK queries)
+let supabaseClient = null;
+
+function getSupabase() {
+  if (!supabaseClient) {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (supabaseUrl && supabaseKey) {
+      supabaseClient = createClient(supabaseUrl, supabaseKey);
+    }
+  }
+  return supabaseClient;
+}
+
+// 2. Supabase SQL Query Engine (Connection Pooler with SSL)
 let pool = null;
 
 function getDbPool() {
   if (!pool) {
-    const connectionString = process.env.SUPABASE_DB_URL || 
-                             process.env.DATABASE_URL || 
-                             'postgres://postgres:root@localhost:5432/ai_orchestrator_db';
+    const rawConnectionString = process.env.SUPABASE_DB_URL || process.env.DATABASE_URL;
 
-    const isCloud = connectionString.includes('supabase.co') || connectionString.includes('pooler.supabase.com');
+    if (!rawConnectionString) {
+      throw new Error(
+        'Missing Supabase Database URL! Please set SUPABASE_DB_URL or DATABASE_URL in your .env file or Vercel Environment Variables.'
+      );
+    }
 
-    pool = new Pool({
-      connectionString,
-      ssl: isCloud ? { rejectUnauthorized: false } : false,
-      max: 10,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 5000,
-    });
+    // Strip sslmode query parameter to prevent node pg-connection-string warning
+    const cleanedUrl = rawConnectionString.replace(/[\?&]sslmode=[^&]*/g, '');
+
+    let config = {};
+    try {
+      config = parse(cleanedUrl);
+    } catch (e) {
+      config = { connectionString: cleanedUrl };
+    }
+
+    // Supabase cloud requires SSL, but custom cert checking fails without rejectUnauthorized: false
+    delete config.sslmode;
+    config.ssl = { rejectUnauthorized: false };
+    config.max = 10;
+    config.idleTimeoutMillis = 30000;
+    config.connectionTimeoutMillis = 10000;
+
+    pool = new Pool(config);
   }
   return pool;
 }
@@ -32,12 +87,14 @@ async function query(text, params) {
     const res = await p.query(text, params);
     return res;
   } catch (err) {
-    console.error('Database query error:', err.message);
+    console.error('Supabase query error:', err.message);
     throw err;
   }
 }
 
 module.exports = {
   query,
-  getDbPool
+  getDbPool,
+  getSupabase,
+  supabase: getSupabase()
 };

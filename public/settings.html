@@ -191,8 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function loadSettings() {
     try {
-        const res = await fetch('/api/settings');
-        const data = await res.json();
+        const data = await fetchJsonSafe('/api/settings');
         const s = data.settings || {};
 
         if (s['GEMINI_API_KEY']) document.getElementById('geminiApiKey').value = s['GEMINI_API_KEY'];

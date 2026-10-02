@@ -182,8 +182,7 @@ document.addEventListener('DOMContentLoaded', loadDashboard);
 
 async function loadDashboard() {
     try {
-        const res = await fetch('/api/dashboard');
-        const data = await res.json();
+        const data = await fetchJsonSafe('/api/dashboard');
 
         if (data.stats) {
             document.getElementById('statTotalAgents').textContent = data.stats.totalAgents;

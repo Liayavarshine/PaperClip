@@ -4,8 +4,9 @@
   "description": "AI Agent Organization & Task Orchestration System - Vercel Serverless & Tomcat Deployment",
   "main": "api/dashboard.js",
   "scripts": {
-    "start": "vercel dev",
-    "dev": "vercel dev",
+    "start": "node server.js",
+    "dev": "node server.js",
+    "vercel-dev": "vercel dev",
     "deploy": "vercel --prod"
   },
   "dependencies": {
