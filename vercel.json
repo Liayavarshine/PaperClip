@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "name": "paperclip-ai-orchestrator",
+  "builds": [
+    {
+      "src": "api/**/*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "public/**/*",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/xml/agents",
+      "dest": "/api/xml-agents"
+    },
+    {
+      "src": "/api/xml/tasks",
+      "dest": "/api/xml-tasks"
+    },
+    {
+      "src": "/api/ajax/run-agent",
+      "dest": "/api/run-agent"
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/$1"
+    },
+    {
+      "src": "/assets/(.*)",
+      "dest": "/public/assets/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/public/$1"
+    }
+  ]
+}

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJAX &amp; XML Architecture Hub | Paperclip AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-wrapper">
+
+<!-- Sidebar -->
+<aside class="app-sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon-box"><i class="bi bi-cpu-fill"></i></div>
+        <div class="ms-2">
+            <div class="brand-title">PaperClip</div>
+            <div class="brand-subtitle">AI Agent Orchestrator</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Management</div>
+        <a href="/dashboard.html" class="sidebar-link"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+        <a href="/agents.html" class="sidebar-link"><i class="bi bi-robot"></i><span>AI Agents &amp; Org</span></a>
+        <a href="/projects.html" class="sidebar-link"><i class="bi bi-briefcase-fill"></i><span>Projects &amp; Goals</span></a>
+        <a href="/tasks.html" class="sidebar-link"><i class="bi bi-kanban-fill"></i><span>Task Board</span></a>
+        <div class="nav-section-title mt-3">Governance &amp; Review</div>
+        <a href="/approvals.html" class="sidebar-link"><i class="bi bi-check2-circle"></i><span>Human Approvals</span></a>
+        <a href="/activity-logs.html" class="sidebar-link"><i class="bi bi-activity"></i><span>Activity Logs</span></a>
+        <a href="/xml-center.html" class="sidebar-link active"><i class="bi bi-filetype-xml text-warning"></i><span>AJAX &amp; XML Hub</span><span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">API</span></a>
+        <a href="/settings.html" class="sidebar-link"><i class="bi bi-gear-fill"></i><span>Settings &amp; AI Key</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="sidebar-user-card justify-content-between">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">A</div>
+                <div><div class="small fw-semibold text-white">Administrator</div><div class="text-muted" style="font-size: 0.7rem;">Supabase Cloud</div></div>
+            </div>
+            <a href="/login.html" class="btn btn-sm btn-outline-danger p-1 px-2" title="Sign Out"><i class="bi bi-box-arrow-right"></i></a>
+        </div>
+    </div>
+</aside>
+
+<div class="app-main">
+    <header class="app-topbar">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-sm btn-outline-secondary d-lg-none me-3" id="sidebarToggleBtn" type="button"><i class="bi bi-list fs-5"></i></button>
+            <div>
+                <h5 class="m-0 fw-bold">AJAX &amp; XML Architecture Hub</h5>
+                <small class="text-muted">Supabase &bull; Asynchronous JavaScript, XML Telemetry &amp; DOM Parsing</small>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" id="themeToggleBtn"><i id="themeIcon" class="bi bi-sun-fill text-warning"></i><span class="ms-1 d-none d-md-inline small">Theme</span></button>
+            <a href="/api/xml/agents" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1"><i class="bi bi-box-arrow-up-right me-1"></i>Raw XML Endpoint</a>
+        </div>
+    </header>
+
+    <main class="content-body">
+        <div id="alertContainer"></div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h4 class="fw-bold m-0"><i class="bi bi-filetype-xml text-primary me-2"></i>AJAX &amp; XML Concepts Interactive Center</h4>
+                <p class="text-muted small m-0">Demonstrating Classical Asynchronous JavaScript (<code>XMLHttpRequest</code>), XML DOM Traversal, CDATA blocks, and schema interchange.</p>
+            </div>
+        </div>
+
+        <!-- 3 Feature Tabs -->
+        <ul class="nav nav-pills mb-4" id="xmlTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active fw-semibold" id="ajax-read-tab" data-bs-toggle="pill" data-bs-target="#ajax-read-pane" type="button">
+                    <i class="bi bi-arrow-repeat me-1"></i> 1. Live AJAX + XML Telemetry
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" id="ajax-exec-tab" data-bs-toggle="pill" data-bs-target="#ajax-exec-pane" type="button">
+                    <i class="bi bi-play-circle-fill me-1"></i> 2. Async Agent Run (AJAX)
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold" id="xml-dom-tab" data-bs-toggle="pill" data-bs-target="#xml-dom-pane" type="button">
+                    <i class="bi bi-file-earmark-code me-1"></i> 3. XML DOM Parser &amp; Viva Theory
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="xmlTabsContent">
+            <!-- TAB 1: Live AJAX XML Telemetry -->
+            <div class="tab-pane fade show active" id="ajax-read-pane" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="card-surface p-4 h-100">
+                            <h5 class="fw-bold mb-2"><i class="bi bi-cpu text-primary me-2"></i>Live XMLHttpRequest Poller</h5>
+                            <p class="text-muted small mb-3">
+                                Click the buttons below to trigger an <code>XMLHttpRequest</code> from the browser.
+                                It queries <code>/api/xml/agents</code> or <code>/api/xml/tasks</code>, parses the XML tree using JavaScript DOM (<code>xhr.responseXML</code>),
+                                and updates the live UI without a page reload.
+                            </p>
+
+                            <div class="d-flex gap-2 mb-3">
+                                <button type="button" class="btn btn-primary btn-sm" onclick="fetchAgentsViaAjaxXml()">
+                                    <i class="bi bi-arrow-clockwise me-1"></i> Fetch Agents via AJAX
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="fetchTasksViaAjaxXml()">
+                                    <i class="bi bi-list-check me-1"></i> Fetch Tasks via AJAX
+                                </button>
+                            </div>
+
+                            <div id="ajaxLiveStatus" class="alert alert-secondary py-2 small mb-3">
+                                <i class="bi bi-info-circle me-1"></i> Ready. Click a button to send an asynchronous XML request.
+                            </div>
+
+                            <div id="ajaxParsedContainer" class="table-responsive" style="max-height: 340px; overflow-y: auto;"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="card-surface p-4 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold m-0"><i class="bi bi-code-slash text-success me-2"></i>Raw XML Response Inspector</h6>
+                                <span class="badge bg-secondary-subtle text-secondary font-monospace" style="font-size: 0.7rem;">application/xml</span>
+                            </div>
+                            <p class="text-muted small mb-2">Shows the exact XML document payload returned by the server:</p>
+                            
+                            <pre id="rawXmlViewer" class="bg-dark text-light p-3 rounded-2 small font-monospace m-0" style="max-height: 420px; overflow-y: auto;">&lt;!-- Click 'Fetch Agents via AJAX' to inspect live XML tree --&gt;</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Async Agent Execution via AJAX with XML response -->
+            <div class="tab-pane fade" id="ajax-exec-pane" role="tabpanel">
+                <div class="card-surface p-4">
+                    <div class="row g-4">
+                        <div class="col-lg-5">
+                            <h5 class="fw-bold mb-2"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Asynchronous "Run Agent" (AJAX)</h5>
+                            <p class="text-muted small mb-3">
+                                Executes the assigned AI Agent persona in the background without reloading the page.
+                                The server returns an XML payload containing execution statistics and generated markdown inside a <code>&lt;![CDATA[ ... ]]&gt;</code> block.
+                            </p>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold" for="ajaxTaskIdSelect">Select Task to Execute</label>
+                                <select class="form-select" id="ajaxTaskIdSelect">
+                                    <option value="">Loading tasks...</option>
+                                </select>
+                            </div>
+
+                            <button type="button" id="btnRunAgentAjax" class="btn btn-primary w-100 fw-semibold py-2" onclick="executeAgentViaAjaxXml()">
+                                <i class="bi bi-play-fill me-1"></i> Execute AI Agent via AJAX
+                            </button>
+
+                            <div id="ajaxExecSpinner" class="text-center py-3 d-none">
+                                <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+                                <span class="ms-2 small text-muted">Running AI Agent asynchronously... Please wait...</span>
+                            </div>
+
+                            <div id="ajaxExecAlert" class="mt-3 d-none"></div>
+                        </div>
+
+                        <div class="col-lg-7">
+                            <h6 class="fw-bold mb-2"><i class="bi bi-file-earmark-check text-success me-2"></i>Live Result (Parsed from XML CDATA)</h6>
+                            <div class="p-3 mb-2 rounded-2 bg-body-tertiary small d-flex justify-content-between text-muted" id="ajaxTelemetryBar">
+                                <span>Agent: <strong id="resAgent" class="text-white">&mdash;</strong></span>
+                                <span>Tokens: <strong id="resTokens" class="text-white">&mdash;</strong></span>
+                                <span>Cost: <strong id="resCost" class="text-warning">&mdash;</strong></span>
+                            </div>
+
+                            <div id="ajaxResultOutput" class="p-3 rounded-2 border bg-dark text-light small font-monospace" style="min-height: 250px; max-height: 380px; overflow-y: auto;">
+                                <span class="text-muted fst-italic">Generated output will appear here via AJAX DOM injection...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: XML Task Importer & Viva Concepts -->
+            <div class="tab-pane fade" id="xml-dom-pane" role="tabpanel">
+                <div class="card-surface p-4">
+                    <div class="row g-4">
+                        <div class="col-lg-7">
+                            <h5 class="fw-bold mb-2"><i class="bi bi-file-earmark-arrow-up text-primary me-2"></i>DOM Parser (Task XML Import)</h5>
+                            <p class="text-muted small mb-3">
+                                This tool parses an XML payload in the browser using the <code>DOMParser</code> API (mirroring Java's <code>DocumentBuilderFactory</code>),
+                                validates each node, and inserts the task into Supabase via REST API.
+                            </p>
+
+                            <form id="xmlImportForm" onsubmit="importTaskFromXml(event)">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Task XML Payload to Parse</label>
+                                    <textarea class="form-control font-monospace small" id="xmlPayloadText" rows="9" required><taskImport>
+  <title>Implement OAuth Login with Supabase</title>
+  <description>Configure Supabase Auth to enable student single sign-on with Google and GitHub credentials.</description>
+  <projectId>1</projectId>
+  <assignedAgentId>3</assignedAgentId>
+  <priority>HIGH</priority>
+</taskImport></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-success fw-semibold" id="btnImportXml">
+                                    <i class="bi bi-check2-circle me-1"></i> Parse &amp; Insert into Supabase
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="col-lg-5">
+                            <div class="p-3 rounded-2 bg-body-tertiary border h-100">
+                                <h6 class="fw-bold mb-2 text-info"><i class="bi bi-book me-2"></i>Viva Theory &amp; Concepts</h6>
+                                <ul class="small text-muted ps-3 mb-0" style="line-height: 1.7;">
+                                    <li><strong>AJAX (Asynchronous JavaScript and XML)</strong>: Uses the browser's <code>XMLHttpRequest</code> object to exchange structured data with a server without reloading the full web page.</li>
+                                    <li><strong>XML (eXtensible Markup Language)</strong>: Hierarchical tag-based markup standard for enterprise data interchange, independent of platform or programming language.</li>
+                                    <li><strong>DOM Parser</strong>: Tree-based in-memory parser (<code>DocumentBuilderFactory</code> in Java, <code>DOMParser</code> in JavaScript) that loads the complete XML hierarchy into memory for random-access manipulation.</li>
+                                    <li><strong>CDATA Section</strong>: Character Data blocks (<code>&lt;![CDATA[ ... ]]&gt;</code>) prevent characters like <code>&lt;</code>, <code>&gt;</code>, and <code>&amp;</code> from breaking XML parsing when transporting source code or markdown.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    loadTaskSelectOptions();
+    fetchAgentsViaAjaxXml();
+});
+
+async function loadTaskSelectOptions() {
+    try {
+        const res = await fetch('/api/tasks');
+        const data = await res.json();
+        const sel = document.getElementById('ajaxTaskIdSelect');
+        const tasks = data.tasks || [];
+        if (!tasks.length) {
+            sel.innerHTML = '<option value="">No tasks available</option>';
+            return;
+        }
+        sel.innerHTML = tasks.map(t => `
+            <option value="${t.task_id}">#${t.task_id} - ${t.title} (${t.agent_name || 'Unassigned'})</option>
+        `).join('');
+    } catch (e) {
+        console.error('Failed to load tasks for select:', e);
+    }
+}
+
+/**
+ * 1. Fetch Agents via Native AJAX XMLHttpRequest with XML response
+ */
+function fetchAgentsViaAjaxXml() {
+    const statusDiv = document.getElementById('ajaxLiveStatus');
+    const tableDiv = document.getElementById('ajaxParsedContainer');
+    const rawViewer = document.getElementById('rawXmlViewer');
+
+    statusDiv.className = 'alert alert-info py-2 small mb-3';
+    statusDiv.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending asynchronous XMLHttpRequest to /api/xml/agents...';
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/xml/agents', true);
+    xhr.setRequestHeader('Accept', 'application/xml');
+
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+                rawViewer.textContent = formatXml(xhr.responseText);
+
+                const xml = xhr.responseXML;
+                if (!xml) {
+                    statusDiv.className = 'alert alert-danger py-2 small mb-3';
+                    statusDiv.textContent = 'Error: Response is not valid XML.';
+                    return;
+                }
+
+                const totalAgents = xml.getElementsByTagName('totalAgents')[0]?.textContent || '0';
+                const usedBudget = xml.getElementsByTagName('usedBudget')[0]?.textContent || '0';
+                const agentNodes = xml.getElementsByTagName('agent');
+
+                statusDiv.className = 'alert alert-success py-2 small mb-3';
+                statusDiv.innerHTML = `<i class="bi bi-check-circle me-1"></i> AJAX Success! Parsed <strong>${agentNodes.length}</strong> agents. Total org used budget: <strong>₹${Number(usedBudget).toFixed(2)}</strong>.`;
+
+                let html = `
+                    <table class="table table-sm table-hover align-middle">
+                        <thead class="table-light">
+                            <tr><th>#</th><th>Name</th><th>Role</th><th>Budget</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                for (let i = 0; i < agentNodes.length; i++) {
+                    const node = agentNodes[i];
+                    const id = node.getElementsByTagName('id')[0]?.textContent;
+                    const name = node.getElementsByTagName('name')[0]?.textContent;
+                    const role = node.getElementsByTagName('role')[0]?.textContent;
+                    const used = node.getElementsByTagName('usedBudget')[0]?.textContent;
+                    const monthly = node.getElementsByTagName('monthlyBudget')[0]?.textContent;
+                    const status = node.getElementsByTagName('status')[0]?.textContent;
+
+                    html += `
+                        <tr>
+                            <td class="text-muted small">${id}</td>
+                            <td><strong class="text-white">${name}</strong></td>
+                            <td class="small text-muted">${role}</td>
+                            <td class="small">₹${Number(used).toFixed(1)} / ₹${Number(monthly).toFixed(0)}</td>
+                            <td><span class="badge ${status === 'ACTIVE' ? 'bg-success' : 'bg-danger'} py-1 px-2" style="font-size: 0.65rem;">${status}</span></td>
+                        </tr>
+                    `;
+                }
+
+                html += '</tbody></table>';
+                tableDiv.innerHTML = html;
+
+            } else {
+                statusDiv.className = 'alert alert-danger py-2 small mb-3';
+                statusDiv.textContent = 'AJAX Request failed: HTTP ' + xhr.status;
+            }
+        }
+    };
+    xhr.send();
+}
+
+/**
+ * Fetch Tasks via Native AJAX XMLHttpRequest with XML response
+ */
+function fetchTasksViaAjaxXml() {
+    const statusDiv = document.getElementById('ajaxLiveStatus');
+    const tableDiv = document.getElementById('ajaxParsedContainer');
+    const rawViewer = document.getElementById('rawXmlViewer');
+
+    statusDiv.className = 'alert alert-info py-2 small mb-3';
+    statusDiv.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending asynchronous XMLHttpRequest to /api/xml/tasks...';
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/xml/tasks', true);
+    xhr.setRequestHeader('Accept', 'application/xml');
+
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+                rawViewer.textContent = formatXml(xhr.responseText);
+
+                const xml = xhr.responseXML;
+                if (!xml) {
+                    statusDiv.className = 'alert alert-danger py-2 small mb-3';
+                    statusDiv.textContent = 'Error: Response is not valid XML.';
+                    return;
+                }
+
+                const taskNodes = xml.getElementsByTagName('task');
+
+                statusDiv.className = 'alert alert-success py-2 small mb-3';
+                statusDiv.innerHTML = `<i class="bi bi-check-circle me-1"></i> AJAX Success! Parsed <strong>${taskNodes.length}</strong> tasks from XML response.`;
+
+                let html = `
+                    <table class="table table-sm table-hover align-middle">
+                        <thead class="table-light">
+                            <tr><th>#</th><th>Title</th><th>Agent</th><th>Priority</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                for (let i = 0; i < taskNodes.length; i++) {
+                    const node = taskNodes[i];
+                    const id = node.getElementsByTagName('id')[0]?.textContent;
+                    const title = node.getElementsByTagName('title')[0]?.textContent;
+                    const agent = node.getElementsByTagName('assignedAgentName')[0]?.textContent || 'Unassigned';
+                    const priority = node.getElementsByTagName('priority')[0]?.textContent;
+                    const status = node.getElementsByTagName('status')[0]?.textContent;
+
+                    html += `
+                        <tr>
+                            <td class="text-muted small">${id}</td>
+                            <td><strong class="text-white">${title}</strong></td>
+                            <td class="small text-muted">${agent}</td>
+                            <td><span class="badge bg-secondary small">${priority}</span></td>
+                            <td><span class="badge ${status === 'COMPLETED' ? 'bg-success' : 'bg-warning text-dark'} small">${status}</span></td>
+                        </tr>
+                    `;
+                }
+
+                html += '</tbody></table>';
+                tableDiv.innerHTML = html;
+
+            } else {
+                statusDiv.className = 'alert alert-danger py-2 small mb-3';
+                statusDiv.textContent = 'AJAX Request failed: HTTP ' + xhr.status;
+            }
+        }
+    };
+    xhr.send();
+}
+
+/**
+ * 2. Execute Agent via AJAX with XML response
+ */
+function executeAgentViaAjaxXml() {
+    const taskId = document.getElementById('ajaxTaskIdSelect').value;
+    if (!taskId) return alert('Please select a task to execute.');
+
+    const btn = document.getElementById('btnRunAgentAjax');
+    const spinner = document.getElementById('ajaxExecSpinner');
+    const alertBox = document.getElementById('ajaxExecAlert');
+    const outBox = document.getElementById('ajaxResultOutput');
+
+    btn.disabled = true;
+    spinner.classList.remove('d-none');
+    alertBox.classList.add('d-none');
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', `/api/ajax/run-agent?taskId=${taskId}&format=xml`, true);
+    xhr.setRequestHeader('Accept', 'application/xml');
+
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+            btn.disabled = false;
+            spinner.classList.add('d-none');
+
+            if (xhr.status === 200) {
+                const xml = xhr.responseXML;
+                if (!xml) {
+                    alertBox.className = 'alert alert-danger small py-2';
+                    alertBox.textContent = 'Failed to parse XML response.';
+                    alertBox.classList.remove('d-none');
+                    return;
+                }
+
+                const success = xml.getElementsByTagName('executionResult')[0]?.getAttribute('success');
+                if (success === 'false') {
+                    const err = xml.getElementsByTagName('error')[0]?.textContent;
+                    const msg = xml.getElementsByTagName('message')[0]?.textContent;
+                    alertBox.className = 'alert alert-danger small py-2';
+                    alertBox.innerHTML = `<strong>${err}:</strong> ${msg}`;
+                    alertBox.classList.remove('d-none');
+                    return;
+                }
+
+                const agentName = xml.getElementsByTagName('agentName')[0]?.textContent || 'Agent';
+                const tokens = xml.getElementsByTagName('tokensUsed')[0]?.textContent || '0';
+                const cost = xml.getElementsByTagName('cost')[0]?.textContent || '0';
+                const content = xml.getElementsByTagName('content')[0]?.textContent || '';
+
+                document.getElementById('resAgent').textContent = agentName;
+                document.getElementById('resTokens').textContent = tokens;
+                document.getElementById('resCost').textContent = '₹' + Number(cost).toFixed(4);
+                outBox.innerHTML = parseSimpleMarkdown(content);
+
+                alertBox.className = 'alert alert-success small py-2';
+                alertBox.innerHTML = `<i class="bi bi-check-circle me-1"></i> Asynchronous execution completed! Task moved to <strong>AWAITING_APPROVAL</strong>.`;
+                alertBox.classList.remove('d-none');
+
+            } else {
+                alertBox.className = 'alert alert-danger small py-2';
+                alertBox.textContent = 'Execution failed: ' + xhr.responseText;
+                alertBox.classList.remove('d-none');
+            }
+        }
+    };
+    xhr.send();
+}
+
+/**
+ * 3. XML DOM Parser (Task Import)
+ */
+async function importTaskFromXml(e) {
+    e.preventDefault();
+    const xmlStr = document.getElementById('xmlPayloadText').value;
+    const btn = document.getElementById('btnImportXml');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Parsing XML DOM...';
+
+    try {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlStr, 'text/xml');
+
+        const parseError = xmlDoc.getElementsByTagName('parsererror');
+        if (parseError.length > 0) {
+            throw new Error('Malformed XML Syntax: ' + parseError[0].textContent);
+        }
+
+        const title = xmlDoc.getElementsByTagName('title')[0]?.textContent;
+        const description = xmlDoc.getElementsByTagName('description')[0]?.textContent;
+        const projectId = xmlDoc.getElementsByTagName('projectId')[0]?.textContent;
+        const assignedAgentId = xmlDoc.getElementsByTagName('assignedAgentId')[0]?.textContent;
+        const priority = xmlDoc.getElementsByTagName('priority')[0]?.textContent;
+
+        if (!title || !projectId) {
+            throw new Error('Missing required XML nodes: <title> or <projectId>');
+        }
+
+        const res = await fetch('/api/tasks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                title,
+                description,
+                projectId,
+                assignedAgentId,
+                priority: priority || 'MEDIUM',
+                status: 'ASSIGNED'
+            })
+        });
+
+        const d = await res.json();
+        if (res.ok) {
+            showAlert('success', `XML DOM Parsing successful! Task #${d.taskId} ("${title}") created in Supabase.`);
+            loadTaskSelectOptions();
+        } else {
+            showAlert('danger', d.error || 'Failed to import task');
+        }
+
+    } catch (err) {
+        showAlert('danger', err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Parse &amp; Insert into Supabase';
+    }
+}
+
+/**
+ * Simple XML indenter for inspection
+ */
+function formatXml(xml) {
+    let formatted = '';
+    let reg = /(>)(<)(\/*)/g;
+    xml = xml.replace(reg, '$1\r\n$2$3');
+    let pad = 0;
+    xml.split('\r\n').forEach(function(node) {
+        let indent = 0;
+        if (node.match( /.+<\/\w[^>]*>$/ )) {
+            indent = 0;
+        } else if (node.match( /^<\/\w/ )) {
+            if (pad != 0) pad -= 1;
+        } else if (node.match( /^<\w[^>]*[^\/]>.*$/ )) {
+            indent = 1;
+        } else {
+            indent = 0;
+        }
+        let padding = '';
+        for (let i = 0; i < pad; i++) padding += '  ';
+        formatted += padding + node + '\r\n';
+        pad += indent;
+    });
+    return formatted.trim();
+}
+
+function showAlert(type, msg) {
+    const ac = document.getElementById('alertContainer');
+    ac.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${msg}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+}
+</script>
+</body>
+</html>

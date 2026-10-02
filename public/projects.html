@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects &amp; Goals | Paperclip AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-wrapper">
+
+<!-- Sidebar -->
+<aside class="app-sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon-box"><i class="bi bi-cpu-fill"></i></div>
+        <div class="ms-2">
+            <div class="brand-title">PaperClip</div>
+            <div class="brand-subtitle">AI Agent Orchestrator</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Management</div>
+        <a href="/dashboard.html" class="sidebar-link"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+        <a href="/agents.html" class="sidebar-link"><i class="bi bi-robot"></i><span>AI Agents &amp; Org</span></a>
+        <a href="/projects.html" class="sidebar-link active"><i class="bi bi-briefcase-fill"></i><span>Projects &amp; Goals</span></a>
+        <a href="/tasks.html" class="sidebar-link"><i class="bi bi-kanban-fill"></i><span>Task Board</span></a>
+        <div class="nav-section-title mt-3">Governance &amp; Review</div>
+        <a href="/approvals.html" class="sidebar-link"><i class="bi bi-check2-circle"></i><span>Human Approvals</span></a>
+        <a href="/activity-logs.html" class="sidebar-link"><i class="bi bi-activity"></i><span>Activity Logs</span></a>
+        <a href="/xml-center.html" class="sidebar-link"><i class="bi bi-filetype-xml text-warning"></i><span>AJAX &amp; XML Hub</span><span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">API</span></a>
+        <a href="/settings.html" class="sidebar-link"><i class="bi bi-gear-fill"></i><span>Settings &amp; AI Key</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="sidebar-user-card justify-content-between">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">A</div>
+                <div><div class="small fw-semibold text-white">Administrator</div><div class="text-muted" style="font-size: 0.7rem;">Supabase Cloud</div></div>
+            </div>
+            <a href="/login.html" class="btn btn-sm btn-outline-danger p-1 px-2" title="Sign Out"><i class="bi bi-box-arrow-right"></i></a>
+        </div>
+    </div>
+</aside>
+
+<div class="app-main">
+    <header class="app-topbar">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-sm btn-outline-secondary d-lg-none me-3" id="sidebarToggleBtn" type="button"><i class="bi bi-list fs-5"></i></button>
+            <div>
+                <h5 class="m-0 fw-bold">Organizational Goals &amp; Projects</h5>
+                <small class="text-muted">Supabase &bull; Track strategic deliverables &amp; multi-agent milestones</small>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" id="themeToggleBtn"><i id="themeIcon" class="bi bi-sun-fill text-warning"></i><span class="ms-1 d-none d-md-inline small">Theme</span></button>
+            <button class="btn btn-sm btn-primary rounded-pill px-3 py-1" data-bs-toggle="modal" data-bs-target="#newProjectModal"><i class="bi bi-plus-lg me-1"></i>New Project</button>
+        </div>
+    </header>
+
+    <main class="content-body">
+        <div id="alertContainer"></div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h4 class="fw-bold m-0">Strategic Initiatives &amp; Projects</h4>
+                <p class="text-muted small m-0">Define goals, track progress milestones, and orchestrate agent tasks.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-primary" onclick="loadProjects()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+                <button class="btn btn-sm btn-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#newProjectModal">
+                    <i class="bi bi-plus-lg me-1"></i> New Project / Goal
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-4" id="projectsContainer">
+            <div class="col-12 text-center text-muted py-5"><span class="spinner-border spinner-border-sm me-2"></span>Loading projects...</div>
+        </div>
+    </main>
+</div>
+</div>
+
+<!-- Modal: New Project -->
+<div class="modal fade" id="newProjectModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="bi bi-briefcase-fill text-primary me-2"></i>Create Strategic Initiative</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="newProjectForm" onsubmit="createProject(event)">
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Project Name *</label>
+                            <input type="text" class="form-control" id="projName" placeholder="e.g. Online College Event Registration System" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Strategic Goal / Core Objective *</label>
+                            <input type="text" class="form-control" id="projGoal" placeholder="e.g. Build an autonomous end-to-end registration portal for student fests" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Project Scope &amp; Deliverables</label>
+                            <textarea class="form-control" id="projDesc" rows="3" placeholder="Outline specific technical deliverables, database expectations, and team requirements..."></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Current Status</label>
+                            <select class="form-select" id="projStatus">
+                                <option value="PLANNING">PLANNING</option>
+                                <option value="IN_PROGRESS" selected>IN_PROGRESS</option>
+                                <option value="COMPLETED">COMPLETED</option>
+                                <option value="ON_HOLD">ON_HOLD</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Start Date</label>
+                            <input type="date" class="form-control" id="projStart">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Target Deadline</label>
+                            <input type="date" class="form-control" id="projTarget">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold" id="createProjBtn">Create Initiative</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    loadProjects();
+    // Default today's date
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('projStart').value = today;
+});
+
+async function loadProjects() {
+    try {
+        const res = await fetch('/api/projects');
+        const data = await res.json();
+        renderProjects(data.projects || []);
+    } catch (e) {
+        console.error('Failed to load projects:', e);
+        showAlert('danger', 'Error connecting to Supabase Projects API: ' + e.message);
+    }
+}
+
+function renderProjects(projects) {
+    const container = document.getElementById('projectsContainer');
+    if (!projects.length) {
+        container.innerHTML = '<div class="col-12 text-center text-muted py-5">No projects found. Click "New Project / Goal" to create your first initiative.</div>';
+        return;
+    }
+
+    container.innerHTML = projects.map(p => `
+        <div class="col-lg-6">
+            <div class="card-surface p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge ${p.status === 'COMPLETED' ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary'}">
+                            ${p.status}
+                        </span>
+                        <span class="text-muted small">Project ID: #${p.project_id}</span>
+                    </div>
+
+                    <h5 class="fw-bold mb-2 text-white">
+                        <a href="/tasks.html?projectId=${p.project_id}" class="text-decoration-none">
+                            ${p.name}
+                        </a>
+                    </h5>
+
+                    <!-- Objective Box -->
+                    <div class="p-3 mb-3 rounded-2 bg-body-tertiary border-start border-4 border-primary">
+                        <div class="text-primary small fw-bold text-uppercase mb-1">
+                            <i class="bi bi-flag-fill me-1"></i> Objective / Goal Definition
+                        </div>
+                        <p class="small text-body mb-0">${p.goal}</p>
+                    </div>
+
+                    <p class="text-muted small mb-3">${p.description || 'No detailed scope provided.'}</p>
+                </div>
+
+                <div>
+                    <!-- Progress Bar -->
+                    <div class="d-flex justify-content-between align-items-center text-muted small mb-1" style="font-size: 0.8rem;">
+                        <span>Completion Progress</span>
+                        <span class="fw-bold text-primary">${p.progressPercentage}% (${p.completed_tasks || 0}/${p.total_tasks || 0} approved)</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: ${p.progressPercentage}%"></div>
+                    </div>
+
+                    <!-- Meta details & Actions -->
+                    <div class="pt-3 border-top border-subtle d-flex justify-content-between align-items-center">
+                        <div class="small text-muted">
+                            <i class="bi bi-calendar3 me-1"></i> Target: ${p.target_date ? new Date(p.target_date).toLocaleDateString() : 'Continuous'}
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="/tasks.html?projectId=${p.project_id}" class="btn btn-sm btn-outline-secondary">
+                                View Tasks (${p.total_tasks || 0})
+                            </a>
+                            <a href="/tasks.html?projectId=${p.project_id}" class="btn btn-sm btn-primary">
+                                Orchestrate &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function createProject(e) {
+    e.preventDefault();
+    const btn = document.getElementById('createProjBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
+
+    const payload = {
+        name: document.getElementById('projName').value,
+        goal: document.getElementById('projGoal').value,
+        description: document.getElementById('projDesc').value,
+        status: document.getElementById('projStatus').value,
+        startDate: document.getElementById('projStart').value,
+        targetDate: document.getElementById('projTarget').value
+    };
+
+    try {
+        const res = await fetch('/api/projects', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('newProjectModal')).hide();
+            document.getElementById('newProjectForm').reset();
+            showAlert('success', `Initiative "${payload.name}" successfully created!`);
+            loadProjects();
+        } else {
+            showAlert('danger', d.error || 'Failed to create project');
+        }
+    } catch (err) {
+        showAlert('danger', 'Network error: ' + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Create Initiative';
+    }
+}
+
+function showAlert(type, msg) {
+    const ac = document.getElementById('alertContainer');
+    ac.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${msg}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+}
+</script>
+</body>
+</html>

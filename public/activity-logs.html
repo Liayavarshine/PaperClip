@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Logs &amp; Audit Trail | Paperclip AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-wrapper">
+
+<!-- Sidebar -->
+<aside class="app-sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon-box"><i class="bi bi-cpu-fill"></i></div>
+        <div class="ms-2">
+            <div class="brand-title">PaperClip</div>
+            <div class="brand-subtitle">AI Agent Orchestrator</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Management</div>
+        <a href="/dashboard.html" class="sidebar-link"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+        <a href="/agents.html" class="sidebar-link"><i class="bi bi-robot"></i><span>AI Agents &amp; Org</span></a>
+        <a href="/projects.html" class="sidebar-link"><i class="bi bi-briefcase-fill"></i><span>Projects &amp; Goals</span></a>
+        <a href="/tasks.html" class="sidebar-link"><i class="bi bi-kanban-fill"></i><span>Task Board</span></a>
+        <div class="nav-section-title mt-3">Governance &amp; Review</div>
+        <a href="/approvals.html" class="sidebar-link"><i class="bi bi-check2-circle"></i><span>Human Approvals</span></a>
+        <a href="/activity-logs.html" class="sidebar-link active"><i class="bi bi-activity"></i><span>Activity Logs</span></a>
+        <a href="/xml-center.html" class="sidebar-link"><i class="bi bi-filetype-xml text-warning"></i><span>AJAX &amp; XML Hub</span><span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">API</span></a>
+        <a href="/settings.html" class="sidebar-link"><i class="bi bi-gear-fill"></i><span>Settings &amp; AI Key</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="sidebar-user-card justify-content-between">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">A</div>
+                <div><div class="small fw-semibold text-white">Administrator</div><div class="text-muted" style="font-size: 0.7rem;">Supabase Cloud</div></div>
+            </div>
+            <a href="/login.html" class="btn btn-sm btn-outline-danger p-1 px-2" title="Sign Out"><i class="bi bi-box-arrow-right"></i></a>
+        </div>
+    </div>
+</aside>
+
+<div class="app-main">
+    <header class="app-topbar">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-sm btn-outline-secondary d-lg-none me-3" id="sidebarToggleBtn" type="button"><i class="bi bi-list fs-5"></i></button>
+            <div>
+                <h5 class="m-0 fw-bold">Activity Logs &amp; Audit Trail</h5>
+                <small class="text-muted">Supabase &bull; Complete execution history, cost telemetry &amp; security logs</small>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" id="themeToggleBtn"><i id="themeIcon" class="bi bi-sun-fill text-warning"></i><span class="ms-1 d-none d-md-inline small">Theme</span></button>
+            <button class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1" onclick="loadLogs()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+        </div>
+    </header>
+
+    <main class="content-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h4 class="fw-bold m-0">Activity Logs &amp; Telemetry</h4>
+                <p class="text-muted small m-0">Full audit trail of AI agent executions, human reviews, budget limits, and status transitions.</p>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="card-surface p-3 mb-4">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <label class="form-label small text-muted mb-1">Filter by Agent</label>
+                    <select class="form-select form-select-sm" id="filterAgent" onchange="loadLogs()">
+                        <option value="">-- All AI Agents --</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-muted mb-1">Filter by Status</label>
+                    <select class="form-select form-select-sm" id="filterStatus" onchange="loadLogs()">
+                        <option value="ALL">-- All Statuses --</option>
+                        <option value="Success">Success</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="Blocked">Blocked (Budget Guardrail)</option>
+                        <option value="Failed">Failed</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end gap-2 mt-auto">
+                    <button type="button" class="btn btn-sm btn-primary flex-grow-1" onclick="loadLogs()">
+                        <i class="bi bi-funnel-fill me-1"></i> Filter Logs
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetFilters()">Reset</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Table -->
+        <div class="card-surface p-4 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Agent</th>
+                            <th>Associated Task</th>
+                            <th>Action</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                            <th>Cost</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <tr><td colspan="7" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading telemetry logs...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadAgentsForFilter();
+    loadLogs();
+});
+
+async function loadAgentsForFilter() {
+    try {
+        const res = await fetch('/api/agents');
+        const data = await res.json();
+        const sel = document.getElementById('filterAgent');
+        sel.innerHTML = '<option value="">-- All AI Agents --</option>' + 
+            (data.agents || []).map(a => `<option value="${a.agent_id}">${a.name} (${a.role})</option>`).join('');
+    } catch (e) {
+        console.error('Failed to load agents for filter:', e);
+    }
+}
+
+async function loadLogs() {
+    const aId = document.getElementById('filterAgent').value;
+    const status = document.getElementById('filterStatus').value;
+
+    let url = '/api/activity-logs?';
+    if (aId) url += `agentId=${aId}&`;
+    if (status && status !== 'ALL') url += `status=${status}&`;
+
+    try {
+        const res = await fetch(url);
+        const data = await res.json();
+        renderLogs(data.activities || []);
+    } catch (e) {
+        console.error('Failed to load activity logs:', e);
+    }
+}
+
+function resetFilters() {
+    document.getElementById('filterAgent').value = '';
+    document.getElementById('filterStatus').value = 'ALL';
+    loadLogs();
+}
+
+function renderLogs(activities) {
+    const tbody = document.getElementById('logsTableBody');
+    if (!activities.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No activity records match the selected criteria.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = activities.map(act => {
+        let badgeClass = 'bg-secondary text-white';
+        if (act.status === 'Success' || act.status === 'Approved') badgeClass = 'bg-success text-white';
+        else if (act.status === 'Rejected') badgeClass = 'bg-danger text-white';
+        else if (act.status === 'Blocked') badgeClass = 'bg-warning text-dark';
+        else if (act.status === 'Failed') badgeClass = 'bg-danger text-white';
+
+        return `
+            <tr>
+                <td>
+                    ${act.agent_name ? `
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold me-2" 
+                                 style="width: 26px; height: 26px; font-size: 0.72rem; background-color: ${act.agent_avatar_color || '#4f46e5'};">
+                                ${act.agent_name.charAt(0)}
+                            </div>
+                            <div>
+                                <div class="small fw-semibold text-white">${act.agent_name}</div>
+                                <div class="text-muted" style="font-size: 0.7rem;">${act.agent_role}</div>
+                            </div>
+                        </div>
+                    ` : '<span class="badge bg-secondary-subtle text-secondary small">System</span>'}
+                </td>
+                <td>
+                    ${act.task_title ? `<span class="small fw-semibold text-primary">${act.task_title}</span>` : '<span class="text-muted small">&mdash;</span>'}
+                </td>
+                <td><span class="small fw-semibold text-white">${act.action}</span></td>
+                <td><span class="badge ${badgeClass} small">${act.status}</span></td>
+                <td><small class="text-muted text-truncate d-inline-block" style="max-width: 280px;" title="${act.details}">${act.details}</small></td>
+                <td><span class="font-monospace small">₹${Number(act.cost || 0).toFixed(4)}</span></td>
+                <td class="text-muted small">${new Date(act.created_at).toLocaleString()}</td>
+            </tr>
+        `;
+    }).join('');
+}
+</script>
+</body>
+</html>

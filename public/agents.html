@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Organization | Paperclip AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-wrapper">
+
+<!-- Sidebar -->
+<aside class="app-sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon-box"><i class="bi bi-cpu-fill"></i></div>
+        <div class="ms-2">
+            <div class="brand-title">PaperClip</div>
+            <div class="brand-subtitle">AI Agent Orchestrator</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Management</div>
+        <a href="/dashboard.html" class="sidebar-link"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+        <a href="/agents.html" class="sidebar-link active"><i class="bi bi-robot"></i><span>AI Agents &amp; Org</span></a>
+        <a href="/projects.html" class="sidebar-link"><i class="bi bi-briefcase-fill"></i><span>Projects &amp; Goals</span></a>
+        <a href="/tasks.html" class="sidebar-link"><i class="bi bi-kanban-fill"></i><span>Task Board</span></a>
+        <div class="nav-section-title mt-3">Governance &amp; Review</div>
+        <a href="/approvals.html" class="sidebar-link"><i class="bi bi-check2-circle"></i><span>Human Approvals</span></a>
+        <a href="/activity-logs.html" class="sidebar-link"><i class="bi bi-activity"></i><span>Activity Logs</span></a>
+        <a href="/xml-center.html" class="sidebar-link"><i class="bi bi-filetype-xml text-warning"></i><span>AJAX &amp; XML Hub</span><span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">API</span></a>
+        <a href="/settings.html" class="sidebar-link"><i class="bi bi-gear-fill"></i><span>Settings &amp; AI Key</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="sidebar-user-card justify-content-between">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">A</div>
+                <div><div class="small fw-semibold text-white">Administrator</div><div class="text-muted" style="font-size: 0.7rem;">Supabase Cloud</div></div>
+            </div>
+            <a href="/login.html" class="btn btn-sm btn-outline-danger p-1 px-2" title="Sign Out"><i class="bi bi-box-arrow-right"></i></a>
+        </div>
+    </div>
+</aside>
+
+<div class="app-main">
+    <header class="app-topbar">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-sm btn-outline-secondary d-lg-none me-3" id="sidebarToggleBtn" type="button"><i class="bi bi-list fs-5"></i></button>
+            <div>
+                <h5 class="m-0 fw-bold">Virtual AI Organization</h5>
+                <small class="text-muted">Supabase &bull; Agent Directory &amp; Reporting Hierarchy</small>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" id="themeToggleBtn"><i id="themeIcon" class="bi bi-sun-fill text-warning"></i><span class="ms-1 d-none d-md-inline small">Theme</span></button>
+            <button class="btn btn-sm btn-primary rounded-pill px-3 py-1" data-bs-toggle="modal" data-bs-target="#newAgentModal"><i class="bi bi-plus-lg me-1"></i>Hire AI Agent</button>
+        </div>
+    </header>
+
+    <main class="content-body">
+        <div id="alertContainer"></div>
+
+        <!-- Top Header Action Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h4 class="fw-bold m-0">AI Workforce &amp; Structure</h4>
+                <p class="text-muted small m-0">Manage virtual AI roles, hierarchy, and monthly cost budgets.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-primary" onclick="loadAgents()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+                <button class="btn btn-sm btn-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#newAgentModal">
+                    <i class="bi bi-plus-lg me-1"></i> Add AI Agent
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs: Org-Chart vs Card Directory -->
+        <ul class="nav nav-pills mb-4" id="agentTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-semibold" id="hierarchy-tab" data-bs-toggle="pill" data-bs-target="#hierarchy-pane" type="button" role="tab">
+                    <i class="bi bi-diagram-3-fill me-1"></i> Org Hierarchy Chart
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-semibold" id="directory-tab" data-bs-toggle="pill" data-bs-target="#directory-pane" type="button" role="tab">
+                    <i class="bi bi-grid-fill me-1"></i> Agent Directory (<span id="agentCountBadge">0</span>)
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="agentTabsContent">
+            <!-- TAB 1: Organization Hierarchy Tree -->
+            <div class="tab-pane fade show active" id="hierarchy-pane" role="tabpanel">
+                <div class="card-surface p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h6 class="fw-bold m-0"><i class="bi bi-diagram-3 text-primary me-2"></i>Organizational Reporting Structure</h6>
+                            <small class="text-muted">Interactive reporting relationships from CEO/Manager down to Specialists</small>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary">Paperclip Tree Architecture</span>
+                    </div>
+
+                    <div class="org-chart-container">
+                        <div class="org-tree" id="orgTreeContainer">
+                            <div class="text-muted py-5"><span class="spinner-border spinner-border-sm me-2"></span>Loading hierarchy...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Agent Directory Grid -->
+            <div class="tab-pane fade" id="directory-pane" role="tabpanel">
+                <div class="row g-4" id="agentCardsContainer">
+                    <div class="col-12 text-center text-muted py-5"><span class="spinner-border spinner-border-sm me-2"></span>Loading agents...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</div>
+
+<!-- Modal: Hire / Add AI Agent -->
+<div class="modal fade" id="newAgentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="bi bi-robot text-primary me-2"></i>Hire New Virtual AI Agent</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="newAgentForm" onsubmit="createAgent(event)">
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Agent Name *</label>
+                            <input type="text" class="form-control" id="agentName" placeholder="e.g. Maya Lin" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Organizational Role *</label>
+                            <input type="text" class="form-control" id="agentRole" placeholder="e.g. Lead Full-Stack Developer" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">AI Provider</label>
+                            <select class="form-select" id="agentProvider">
+                                <option value="Google Gemini" selected>Google Gemini</option>
+                                <option value="OpenAI">OpenAI</option>
+                                <option value="Anthropic">Anthropic Claude</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">AI Model</label>
+                            <select class="form-select" id="agentModel">
+                                <option value="gemini-1.5-flash" selected>gemini-1.5-flash (Fast &amp; Cost-Effective)</option>
+                                <option value="gemini-1.5-pro">gemini-1.5-pro (Complex Reasoning)</option>
+                                <option value="gpt-4o-mini">gpt-4o-mini</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Monthly Budget Cap (₹ INR)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" step="10" class="form-control" id="agentBudget" value="100.00" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Reports To (Manager)</label>
+                            <select class="form-select" id="agentParent">
+                                <option value="">-- Top Level (No Manager / CEO) --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Avatar Badge Color</label>
+                            <input type="color" class="form-control form-control-color w-100" id="agentColor" value="#4f46e5" title="Choose color">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Brief Specialty Description</label>
+                            <input type="text" class="form-control" id="agentDesc" placeholder="e.g. Specializes in backend REST APIs and schema design">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">System Prompt / Agent Persona Directives</label>
+                            <textarea class="form-control font-monospace small" id="agentPrompt" rows="4" placeholder="You are an autonomous senior engineer at Paperclip Virtual Org. When assigned a coding task, you output production-ready code with complete error handling..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold" id="createAgentBtn">Provision Agent</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/app.js"></script>
+<script>
+let globalAgents = [];
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadAgents();
+});
+
+async function loadAgents() {
+    try {
+        const res = await fetch('/api/agents');
+        const data = await res.json();
+        globalAgents = data.agents || [];
+        document.getElementById('agentCountBadge').textContent = globalAgents.length;
+
+        // Populate parent dropdown
+        const pSelect = document.getElementById('agentParent');
+        pSelect.innerHTML = '<option value="">-- Top Level (No Manager / CEO) --</option>' + 
+            globalAgents.map(a => `<option value="${a.agent_id}">${a.name} (${a.role})</option>`).join('');
+
+        // Render Directory
+        renderDirectory(globalAgents);
+
+        // Render Hierarchy Tree
+        renderHierarchy(data.hierarchy || []);
+
+    } catch (e) {
+        console.error('Failed to load agents:', e);
+        showAlert('danger', 'Error connecting to Supabase Agents API: ' + e.message);
+    }
+}
+
+function renderDirectory(agents) {
+    const container = document.getElementById('agentCardsContainer');
+    if (!agents.length) {
+        container.innerHTML = '<div class="col-12 text-center text-muted py-5">No agents found. Click "Add AI Agent" to hire your first agent.</div>';
+        return;
+    }
+
+    container.innerHTML = agents.map(a => `
+        <div class="col-md-6 col-xl-4">
+            <div class="card-surface h-100 p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold me-3 shadow-sm"
+                                 style="width: 44px; height: 44px; font-size: 1.1rem; background-color: ${a.avatar_color || '#4f46e5'};">
+                                ${a.name.charAt(0)}
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0 text-white">${a.name}</h6>
+                                <span class="badge bg-secondary-subtle text-secondary small">${a.role}</span>
+                            </div>
+                        </div>
+                        <span class="badge ${a.status === 'ACTIVE' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">
+                            ${a.status}
+                        </span>
+                    </div>
+                    <p class="text-muted small mb-3">${a.description || 'Virtual AI agent provisioned for organizational tasks.'}</p>
+                    
+                    <div class="p-3 mb-3 rounded-3 bg-body-tertiary border">
+                        <div class="d-flex justify-content-between text-muted small mb-1" style="font-size: 0.78rem;">
+                            <span>Monthly Budget (${a.budgetUsagePercentage}%)</span>
+                            <span class="fw-semibold">₹${Number(a.used_budget).toFixed(2)} / ₹${Number(a.monthly_budget).toFixed(0)}</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 6px;">
+                            <div class="progress-bar ${a.isBudgetExceeded ? 'bg-danger' : (a.isBudgetWarning ? 'bg-warning' : 'bg-success')}" 
+                                 style="width: ${a.budgetUsagePercentage}%"></div>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted small" style="font-size: 0.72rem;">
+                            <span>Remaining: ₹${Number(a.remainingBudget).toFixed(2)}</span>
+                            <span>Model: ${a.ai_model}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top border-subtle">
+                        <span class="text-muted small"><i class="bi bi-kanban me-1"></i>${a.task_count || 0} Tasks Assigned</span>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-warning py-1 px-2" onclick="resetBudget(${a.agent_id}, '${a.name}')" title="Reset Budget">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </button>
+                            <button class="btn btn-sm ${a.status === 'ACTIVE' ? 'btn-outline-danger' : 'btn-outline-success'} py-1 px-2" 
+                                    onclick="toggleStatus(${a.agent_id})" title="Toggle Active/Inactive">
+                                <i class="bi ${a.status === 'ACTIVE' ? 'bi-pause-fill' : 'bi-play-fill'}"></i>
+                            </button>
+                            <a href="/tasks.html?agentId=${a.agent_id}" class="btn btn-sm btn-primary py-1 px-2" title="View Assigned Tasks">
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderHierarchy(tree) {
+    const container = document.getElementById('orgTreeContainer');
+    if (!tree.length) {
+        container.innerHTML = '<div class="text-muted py-4">No hierarchy configured.</div>';
+        return;
+    }
+
+    function buildNodeHtml(node) {
+        let html = `<li>
+            <div class="org-node">
+                <div class="d-flex align-items-center mb-2">
+                    <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold me-2" 
+                         style="width: 32px; height: 32px; font-size: 0.8rem; background-color: ${node.avatar_color || '#4f46e5'};">
+                        ${node.name.charAt(0)}
+                    </div>
+                    <div class="text-start">
+                        <div class="fw-bold small text-truncate" style="max-width: 140px;">${node.name}</div>
+                        <span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.65rem;">${node.role}</span>
+                    </div>
+                </div>
+                <div class="progress mb-2" style="height: 5px;">
+                    <div class="progress-bar ${node.isBudgetExceeded ? 'bg-danger' : 'bg-success'}" style="width: ${node.budgetUsagePercentage}%"></div>
+                </div>
+                <div class="d-flex justify-content-between text-muted" style="font-size: 0.7rem;">
+                    <span>₹${Number(node.used_budget).toFixed(1)} / ₹${Number(node.monthly_budget).toFixed(0)}</span>
+                    <span class="badge ${node.status === 'ACTIVE' ? 'bg-success' : 'bg-danger'} py-0 px-1" style="font-size: 0.6rem;">${node.status}</span>
+                </div>
+            </div>`;
+
+        if (node.directReports && node.directReports.length > 0) {
+            html += '<ul>';
+            node.directReports.forEach(child => {
+                html += buildNodeHtml(child);
+            });
+            html += '</ul>';
+        }
+
+        html += '</li>';
+        return html;
+    }
+
+    let fullHtml = '<ul>';
+    tree.forEach(root => {
+        fullHtml += buildNodeHtml(root);
+    });
+    fullHtml += '</ul>';
+
+    container.innerHTML = fullHtml;
+}
+
+async function createAgent(e) {
+    e.preventDefault();
+    const btn = document.getElementById('createAgentBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
+
+    const payload = {
+        name: document.getElementById('agentName').value,
+        role: document.getElementById('agentRole').value,
+        aiProvider: document.getElementById('agentProvider').value,
+        aiModel: document.getElementById('agentModel').value,
+        monthlyBudget: document.getElementById('agentBudget').value,
+        parentAgentId: document.getElementById('agentParent').value,
+        avatarColor: document.getElementById('agentColor').value,
+        description: document.getElementById('agentDesc').value,
+        systemPrompt: document.getElementById('agentPrompt').value
+    };
+
+    try {
+        const res = await fetch('/api/agents', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('newAgentModal')).hide();
+            document.getElementById('newAgentForm').reset();
+            showAlert('success', `Agent "${payload.name}" successfully created!`);
+            loadAgents();
+        } else {
+            showAlert('danger', d.error || 'Failed to create agent');
+        }
+    } catch (err) {
+        showAlert('danger', 'Network error: ' + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Provision Agent';
+    }
+}
+
+async function toggleStatus(agentId) {
+    try {
+        const res = await fetch('/api/agents', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ agentId, action: 'toggle' })
+        });
+        if (res.ok) {
+            showAlert('info', 'Agent status toggled successfully.');
+            loadAgents();
+        }
+    } catch (e) {
+        showAlert('danger', e.message);
+    }
+}
+
+async function resetBudget(agentId, name) {
+    if (!confirm(`Are you sure you want to reset used budget for ${name} to ₹0.00?`)) return;
+    try {
+        const res = await fetch('/api/agents', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ agentId, action: 'reset_budget' })
+        });
+        if (res.ok) {
+            showAlert('success', `Budget for ${name} reset to ₹0.00.`);
+            loadAgents();
+        }
+    } catch (e) {
+        showAlert('danger', e.message);
+    }
+}
+
+function showAlert(type, msg) {
+    const ac = document.getElementById('alertContainer');
+    ac.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${msg}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+}
+</script>
+</body>
+</html>

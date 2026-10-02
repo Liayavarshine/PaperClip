@@ -1,0 +1,18 @@
+{
+  "name": "paperclip-ai-orchestrator",
+  "version": "1.0.0",
+  "description": "AI Agent Organization & Task Orchestration System - Vercel Serverless & Tomcat Deployment",
+  "main": "api/dashboard.js",
+  "scripts": {
+    "start": "vercel dev",
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.42.0",
+    "pg": "^8.11.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
