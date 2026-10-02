@@ -1,40 +1,19 @@
 {
-  "version": 2,
-  "name": "paperclip-ai-orchestrator",
-  "builds": [
-    {
-      "src": "api/**/*.js",
-      "use": "@vercel/node"
-    },
-    {
-      "src": "public/**/*",
-      "use": "@vercel/static"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/api/xml/agents",
-      "dest": "/api/xml-agents"
-    },
-    {
-      "src": "/api/xml/tasks",
-      "dest": "/api/xml-tasks"
-    },
-    {
-      "src": "/api/ajax/run-agent",
-      "dest": "/api/run-agent"
-    },
-    {
-      "src": "/api/(.*)",
-      "dest": "/api/$1"
-    },
-    {
-      "src": "/assets/(.*)",
-      "dest": "/public/assets/$1"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/public/$1"
-    }
+  "rewrites": [
+    { "source": "/api/xml/agents", "destination": "/api/xml-agents" },
+    { "source": "/api/xml/tasks", "destination": "/api/xml-tasks" },
+    { "source": "/api/ajax/run-agent", "destination": "/api/run-agent" },
+    { "source": "/", "destination": "/public/index.html" },
+    { "source": "/assets/:path*", "destination": "/public/assets/:path*" },
+    { "source": "/:page.html", "destination": "/public/:page.html" },
+    { "source": "/dashboard", "destination": "/public/dashboard.html" },
+    { "source": "/agents", "destination": "/public/agents.html" },
+    { "source": "/projects", "destination": "/public/projects.html" },
+    { "source": "/tasks", "destination": "/public/tasks.html" },
+    { "source": "/approvals", "destination": "/public/approvals.html" },
+    { "source": "/activity-logs", "destination": "/public/activity-logs.html" },
+    { "source": "/xml-center", "destination": "/public/xml-center.html" },
+    { "source": "/settings", "destination": "/public/settings.html" },
+    { "source": "/login", "destination": "/public/login.html" }
   ]
 }

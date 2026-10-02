@@ -76,6 +76,19 @@ function getDbPool() {
     config.idleTimeoutMillis = 30000;
     config.connectionTimeoutMillis = 10000;
 
+    // Auto-translate IPv6 direct Supabase host to IPv4 connection pooler (prevents getaddrinfo ENOTFOUND on Vercel/Lambda)
+    if (config.host && config.host.startsWith('db.') && config.host.endsWith('.supabase.co')) {
+      const match = config.host.match(/^db\.([a-zA-Z0-9_-]+)\.supabase\.co$/);
+      if (match) {
+        const projectRef = match[1];
+        config.host = 'aws-0-ap-northeast-1.pooler.supabase.com';
+        if (config.user && !config.user.includes('.')) {
+          config.user = config.user + '.' + projectRef;
+        }
+        config.port = config.port || 5432;
+      }
+    }
+
     pool = new Pool(config);
   }
   return pool;
