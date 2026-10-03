@@ -32,14 +32,14 @@
         <div class="nav-section-title mt-3">Governance &amp; Review</div>
         <a href="/approvals.html" class="sidebar-link"><i class="bi bi-check2-circle"></i><span>Human Approvals</span></a>
         <a href="/activity-logs.html" class="sidebar-link"><i class="bi bi-activity"></i><span>Activity Logs</span></a>
-        <a href="/xml-center.html" class="sidebar-link"><i class="bi bi-filetype-xml text-warning"></i><span>AJAX &amp; XML Hub</span><span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">API</span></a>
-        <a href="/settings.html" class="sidebar-link"><i class="bi bi-gear-fill"></i><span>Settings &amp; AI Key</span></a>
+        <a href="/xml-center.html" class="sidebar-link"><i class="bi bi-arrow-repeat text-primary"></i><span>Data &amp; Sync Hub</span><span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">Live</span></a>
+        <a href="/settings.html" class="sidebar-link"><i class="bi bi-gear-fill"></i><span>Settings</span></a>
     </nav>
     <div class="sidebar-footer">
         <div class="sidebar-user-card justify-content-between">
             <div class="d-flex align-items-center">
                 <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">A</div>
-                <div><div class="small fw-semibold text-white">Administrator</div><div class="text-muted" style="font-size: 0.7rem;">Supabase Cloud</div></div>
+                <div><div class="small fw-semibold text-white">Administrator</div><div class="text-muted" style="font-size: 0.7rem;">Workspace Admin</div></div>
             </div>
             <a href="/login.html" class="btn btn-sm btn-outline-danger p-1 px-2" title="Sign Out"><i class="bi bi-box-arrow-right"></i></a>
         </div>
@@ -52,7 +52,7 @@
             <button class="btn btn-sm btn-outline-secondary d-lg-none me-3" id="sidebarToggleBtn" type="button"><i class="bi bi-list fs-5"></i></button>
             <div>
                 <h5 class="m-0 fw-bold">Task Board &amp; AI Execution</h5>
-                <small class="text-muted">Supabase &bull; Assign, dispatch, and trigger autonomous AI agents</small>
+                <small class="text-muted">Assign, dispatch, and track tasks</small>
             </div>
         </div>
         <div class="d-flex align-items-center gap-2">
@@ -67,7 +67,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
             <div>
                 <h4 class="fw-bold m-0">Task Board &amp; AI Dispatch</h4>
-                <p class="text-muted small m-0">Assign tasks to AI personas, trigger automated generation via AJAX, and send for review.</p>
+                <p class="text-muted small m-0">Assign tasks to AI personas, trigger automated work in real time, and send for review.</p>
             </div>
             <div class="d-flex gap-2">
                 <button class="btn btn-sm btn-outline-primary" onclick="loadTasks()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
@@ -151,7 +151,7 @@
                     <div class="row g-3">
                         <div class="col-12">
                             <label class="form-label fw-semibold small">Task Title *</label>
-                            <input type="text" class="form-control" id="taskTitle" placeholder="e.g. Write registration database migration schema" required>
+                            <input type="text" class="form-control" id="taskTitle" placeholder="e.g. Draft product announcement and release guide" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold small">Belongs to Project *</label>
@@ -181,7 +181,7 @@
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold small">Task Description &amp; Instructions</label>
-                            <textarea class="form-control" id="taskDesc" rows="4" placeholder="Detail the prompt instructions, inputs, expected format, or constraints for the AI agent..."></textarea>
+                            <textarea class="form-control" id="taskDesc" rows="4" placeholder="Detail the instructions, context, expected format, or constraints for the agent..."></textarea>
                         </div>
                     </div>
                 </div>
@@ -194,19 +194,19 @@
     </div>
 </div>
 
-<!-- Modal: AJAX AI Agent Execution Output -->
+<!-- Modal: AI Agent Execution Output -->
 <div class="modal fade" id="executionModal" tabindex="-1">
     <div class="modal-dialog modal-xl">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold"><i class="bi bi-cpu-fill me-2"></i>AJAX AI Agent Execution Telemetry</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-play-circle-fill me-2"></i>AI Agent Work in Progress</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
                 <div id="executionLoading" class="text-center py-5">
                     <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;"></div>
-                    <h5 class="fw-bold">Running Agent via Asynchronous AJAX...</h5>
-                    <p class="text-muted small">Generating solution, updating token telemetry, and applying budget guardrails.</p>
+                    <h5 class="fw-bold">Your agent is working on this task...</h5>
+                    <p class="text-muted small">Generating solution, calculating usage, and ensuring quality standards.</p>
                 </div>
                 <div id="executionResult" style="display: none;">
                     <div class="d-flex justify-content-between align-items-center mb-3 p-3 rounded-3 bg-body-tertiary border">
@@ -296,7 +296,7 @@ async function loadTasks() {
         renderTasks(data.tasks || []);
     } catch (e) {
         console.error('Failed to load tasks:', e);
-        showAlert('danger', 'Error connecting to Supabase Tasks API: ' + e.message);
+        showAlert('danger', "We're having trouble loading your tasks right now. Please try again.");
     }
 }
 
@@ -398,15 +398,12 @@ function runAgentAjax(taskId, title) {
                     document.getElementById('executionResult').style.display = 'block';
                     loadTasks();
                 } else {
-                    alert('Error: Invalid XML response received');
+                    console.error('Invalid response format received');
+                    alert("We're having trouble processing this response right now. Please try again.");
                 }
             } else {
-                try {
-                    const err = JSON.parse(xhr.responseText);
-                    alert('Execution Failed: ' + (err.error || err.message));
-                } catch(e) {
-                    alert('Execution Failed: ' + xhr.responseText);
-                }
+                console.error('Execution failed:', xhr.responseText);
+                alert("We couldn't complete this task right now. Please try again.");
             }
         }
     };
@@ -438,13 +435,14 @@ async function createTask(e) {
         if (res.ok) {
             bootstrap.Modal.getInstance(document.getElementById('newTaskModal')).hide();
             document.getElementById('newTaskForm').reset();
-            showAlert('success', `Task "${payload.title}" created successfully!`);
+            showAlert('success', `Task "${payload.title}" created successfully.`);
             loadTasks();
         } else {
-            showAlert('danger', d.error || 'Failed to create task');
+            showAlert('danger', d.error || "We couldn't create this task right now. Please try again.");
         }
     } catch (err) {
-        showAlert('danger', 'Network error: ' + err.message);
+        console.error('Task creation error:', err);
+        showAlert('danger', "We couldn't create this task right now. Please try again.");
     } finally {
         btn.disabled = false;
         btn.innerHTML = 'Create Task';

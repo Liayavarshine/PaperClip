@@ -80,7 +80,7 @@
                     <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe" 
                            ${not empty isRemembered and isRemembered ? 'checked' : 'checked'}>
                     <label class="form-check-label small" for="rememberMe">
-                        Remember username <span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.65rem;">Cookie</span>
+                        Remember username
                     </label>
                 </div>
                 <a href="${pageContext.request.contextPath}/settings?action=toggle-theme" class="text-decoration-none small text-muted">
@@ -94,13 +94,13 @@
         </form>
 
         <div class="mt-4 pt-3 border-top text-center text-muted small">
-            <div><i class="bi bi-mortarboard-fill me-1 text-primary"></i> <strong>College Demonstration Mode</strong></div>
-            <div class="mt-1" style="font-size: 0.75rem;">Pre-configured Demo Account: <code>admin</code> / <code>admin123</code></div>
+            <div><i class="bi bi-person-badge-fill me-1 text-primary"></i> <strong>Demo Access</strong></div>
+            <div class="mt-1" style="font-size: 0.75rem;">Demo Credentials: <code>admin</code> / <code>admin123</code></div>
         </div>
     </div>
 
     <div class="text-center mt-3 text-muted small">
-        &copy; 2026 AI Agent Orchestration System &bull; Java / JSP / Tomcat 10.1
+        &copy; 2026 Paperclip &bull; Autonomous AI Agent Orchestration
     </div>
 </div>
 

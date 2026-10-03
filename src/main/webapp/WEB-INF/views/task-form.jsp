@@ -22,7 +22,7 @@
                 <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
                     <div>
                         <h5 class="fw-bold m-0">${isEdit ? 'Edit Task Specifications' : 'Define New Task &amp; Assign Agent'}</h5>
-                        <small class="text-muted">Allocate unit of work to a specialized AI agent persona.</small>
+                        <small class="text-muted">Allocate work to a specialized agent.</small>
                     </div>
                     <span class="badge bg-primary-subtle text-primary">${isEdit ? 'Modifying Task' : 'New Task'}</span>
                 </div>
@@ -54,15 +54,15 @@
                         <div class="col-12">
                             <label class="form-label" for="title">Task Title *</label>
                             <input type="text" class="form-control" id="title" name="title" 
-                                   placeholder="e.g. Develop registration module" required value="${task.title}">
+                                   placeholder="e.g. Draft announcement and rollout plan" required value="${task.title}">
                         </div>
 
                         <!-- Task Description -->
                         <div class="col-12">
                             <label class="form-label" for="description">Task Description &amp; Detailed Instructions *</label>
                             <textarea class="form-control" id="description" name="description" rows="4" required
-                                      placeholder="Explain requirements, expected technical outputs, validations, or deliverables in detail...">${task.description}</textarea>
-                            <small class="text-muted" style="font-size: 0.72rem;">This prompt will be combined with the agent's persona instruction when executed.</small>
+                                      placeholder="Explain goals, key requirements, and expected deliverables in detail...">${task.description}</textarea>
+                            <small class="text-muted" style="font-size: 0.72rem;">These details guide the agent when executing this task.</small>
                         </div>
 
                         <!-- Assigned Agent -->

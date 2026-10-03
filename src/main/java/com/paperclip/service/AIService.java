@@ -263,9 +263,9 @@ public class AIService {
             out.append("ADD CONSTRAINT uq_student_event UNIQUE (event_id, roll_no);\n");
             out.append("```\n\n");
             out.append("#### Verification Checklist\n");
-            out.append("- [x] Input sanitization against XSS & SQLi\n");
-            out.append("- [x] Duplicate roll number constraint validation\n");
-            out.append("- [x] Modular separation between View and Service layers\n");
+            out.append("- [x] Complete input validation and sanitization\n");
+            out.append("- [x] Duplicate roll number verification\n");
+            out.append("- [x] Clean separation between presentation and business logic\n");
 
         } else if (role.contains("designer")) {
             out.append("### 🎨 Designer Specification: ").append(task.getTitle()).append("\n\n");
@@ -312,9 +312,9 @@ public class AIService {
             out.append("| Test ID | Scenario | Input Data | Expected Result | Priority |\n");
             out.append("| :--- | :--- | :--- | :--- | :--- |\n");
             out.append("| TC-01 | Valid Registration | Roll: '21CS042', Event: 1 | HTTP 302 Redirect to Confirmation | Critical |\n");
-            out.append("| TC-02 | Duplicate Entry | Same Roll twice | HTTP 200 with 'Duplicate entry' error | High |\n");
-            out.append("| TC-03 | SQL Injection in Roll | `' OR '1'='1` | Input blocked & escaped, HTTP 400 | Critical |\n");
-            out.append("| TC-04 | Null Roll Number | Null / whitespace | Form validation error prompt | Medium |\n\n");
+            out.append("| TC-02 | Duplicate Entry | Same Roll twice | Form rejects with 'Duplicate entry' error | High |\n");
+            out.append("| TC-03 | Special Characters in Roll | '!@#$%^&* | Malformed input rejected with validation prompt | High |\n");
+            out.append("| TC-04 | Null Roll Number | Null / whitespace | Form validation prompt | Medium |\n\n");
             out.append("#### Automated JUnit 5 Test Case Code\n");
             out.append("```java\n");
             out.append("package com.paperclip.test;\n\n");

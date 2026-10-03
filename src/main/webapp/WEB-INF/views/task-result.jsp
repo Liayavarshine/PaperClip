@@ -2,8 +2,8 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
-<c:set var="pageTitle" value="AI Deliverable Result - ${task.title}" />
-<c:set var="pageHeading" value="AI Agent Execution Result" />
+<c:set var="pageTitle" value="Deliverable Result - ${task.title}" />
+<c:set var="pageHeading" value="Deliverable Result" />
 <c:set var="activePage" value="tasks" />
 <jsp:include page="common/header.jsp" />
 <jsp:include page="common/sidebar.jsp" />
@@ -21,7 +21,7 @@
 
         <c:if test="${param.msg == 'execution_success'}">
             <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="bi bi-stars me-2"></i> <strong>AI Execution Complete!</strong> Solution generated and queued for human review.
+                <i class="bi bi-stars me-2"></i> <strong>Execution Complete!</strong> Solution generated and queued for human review.
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         </c:if>
@@ -82,7 +82,7 @@
                     <div class="accordion-item card-surface border">
                         <h2 class="accordion-header" id="headingPrompt">
                             <button class="accordion-button collapsed bg-body-tertiary fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePrompt">
-                                <i class="bi bi-code-square me-2 text-primary"></i> View Exact Prompt Sent to AI API
+                                <i class="bi bi-file-text me-2 text-primary"></i> View Task Instructions Sent to Agent
                             </button>
                         </h2>
                         <div id="collapsePrompt" class="accordion-collapse collapse" data-bs-parent="#promptAccordion">

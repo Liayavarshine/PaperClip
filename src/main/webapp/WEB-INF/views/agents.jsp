@@ -74,7 +74,7 @@
                             <h6 class="fw-bold m-0"><i class="bi bi-diagram-3 text-primary me-2"></i>Organizational Reporting Structure</h6>
                             <small class="text-muted">Interactive reporting relationships from CEO to Technical Leads and Specialists</small>
                         </div>
-                        <span class="badge bg-primary-subtle text-primary">Paperclip Tree Architecture</span>
+                        <span class="badge bg-primary-subtle text-primary">Organizational Hierarchy</span>
                     </div>
 
                     <div class="org-chart-container">
@@ -212,7 +212,7 @@
                                     <!-- Telemetry & Specs -->
                                     <div class="p-2 mb-3 rounded-2 bg-body-tertiary small">
                                         <div class="d-flex justify-content-between text-muted mb-1">
-                                            <span>Provider / Model:</span>
+                                            <span>Capability Tier:</span>
                                             <span class="fw-semibold text-primary">${agent.aiModel}</span>
                                         </div>
                                         <div class="d-flex justify-content-between text-muted mb-1">
@@ -230,7 +230,7 @@
                                         <div class="d-flex justify-content-between text-muted small mb-1">
                                             <span>Budget Consumption</span>
                                             <span class="fw-semibold">
-                                                ₹<fmt:formatNumber value="${agent.usedBudget}" minFractionDigits="2"/> / ₹<fmt:formatNumber value="${agent.monthlyBudget}" minFractionDigits="0"/>
+                                                 ₹<fmt:formatNumber value="${agent.usedBudget}" minFractionDigits="2"/> / ₹<fmt:formatNumber value="${agent.monthlyBudget}" minFractionDigits="0"/>
                                             </span>
                                         </div>
                                         <div class="progress" style="height: 7px;">
@@ -239,7 +239,7 @@
                                         </div>
                                         <c:if test="${agent.budgetExceeded}">
                                             <div class="text-danger small mt-1 fw-semibold">
-                                                <i class="bi bi-exclamation-octagon-fill"></i> Budget Limit Reached (AI Blocked)
+                                                <i class="bi bi-exclamation-octagon-fill"></i> Budget Limit Reached (Tasks Paused)
                                             </div>
                                         </c:if>
                                     </div>

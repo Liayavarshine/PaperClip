@@ -92,6 +92,6 @@ module.exports = async function handler(req, res) {
 
   } catch (err) {
     console.error('Dashboard API Error:', err);
-    return res.status(500).json({ error: 'Failed to fetch dashboard metrics: ' + err.message });
+    return res.status(500).json({ error: "We're having trouble loading your dashboard metrics right now. Please try again." });
   }
 };

@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 <c:set var="pageTitle" value="${agent.name} - Agent Details" />
-<c:set var="pageHeading" value="Agent Profile &amp; Telemetry" />
+<c:set var="pageHeading" value="Agent Profile &amp; Overview" />
 <c:set var="activePage" value="agents" />
 <jsp:include page="common/header.jsp" />
 <jsp:include page="common/sidebar.jsp" />
@@ -42,11 +42,11 @@
 
                     <div class="border-top pt-3 small">
                         <div class="d-flex justify-content-between py-1 text-muted">
-                            <span>AI Provider:</span>
+                            <span>Intelligence Engine:</span>
                             <span class="fw-semibold text-body">${agent.aiProvider}</span>
                         </div>
                         <div class="d-flex justify-content-between py-1 text-muted">
-                            <span>Model ID:</span>
+                            <span>Capability Tier:</span>
                             <span class="fw-semibold text-primary font-monospace">${agent.aiModel}</span>
                         </div>
                         <div class="d-flex justify-content-between py-1 text-muted">
@@ -61,7 +61,7 @@
 
                     <div class="mt-4 pt-3 border-top d-grid gap-2">
                         <a href="${pageContext.request.contextPath}/agents?action=edit&id=${agent.agentId}" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-pencil me-1"></i> Edit Agent Specs
+                            <i class="bi bi-pencil me-1"></i> Edit Agent Profile
                         </a>
                         <a href="${pageContext.request.contextPath}/agents?action=reset-budget&id=${agent.agentId}" class="btn btn-outline-secondary btn-sm" onclick="return confirm('Reset budget for this agent?');">
                             <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Used Budget
@@ -71,7 +71,7 @@
 
                 <!-- Budget Consumption Meter Card -->
                 <div class="card-surface p-4">
-                    <h6 class="fw-bold mb-3"><i class="bi bi-speedometer2 text-warning me-2"></i>Budget Telemetry</h6>
+                    <h6 class="fw-bold mb-3"><i class="bi bi-speedometer2 text-warning me-2"></i>Budget &amp; Usage Overview</h6>
                     
                     <div class="d-flex justify-content-between align-items-baseline mb-2">
                         <span class="text-muted small">Consumed Budget:</span>
@@ -97,7 +97,7 @@
 
                     <c:if test="${agent.budgetExceeded}">
                         <div class="alert alert-danger p-2 small mt-3 mb-0">
-                            <i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Budget Exhausted!</strong> Further AI runs are suspended until budget is increased or reset.
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Budget Exhausted!</strong> Further task runs are suspended until budget is increased or reset.
                         </div>
                     </c:if>
                 </div>
@@ -107,7 +107,7 @@
             <div class="col-lg-8">
                 <!-- System Prompt Instructions -->
                 <div class="card-surface p-4 mb-4">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-terminal text-info me-2"></i>Configured System Instruction</h6>
+                    <h6 class="fw-bold mb-2"><i class="bi bi-card-text text-info me-2"></i>Instructions &amp; Working Style</h6>
                     <pre class="bg-body-tertiary p-3 rounded-2 text-muted small m-0" style="white-space: pre-wrap; font-family: var(--font-sans);">${agent.systemPrompt}</pre>
                 </div>
 

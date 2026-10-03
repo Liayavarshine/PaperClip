@@ -32,14 +32,14 @@
         <div class="nav-section-title mt-3">Governance &amp; Review</div>
         <a href="/approvals.html" class="sidebar-link active"><i class="bi bi-check2-circle"></i><span>Human Approvals</span></a>
         <a href="/activity-logs.html" class="sidebar-link"><i class="bi bi-activity"></i><span>Activity Logs</span></a>
-        <a href="/xml-center.html" class="sidebar-link"><i class="bi bi-filetype-xml text-warning"></i><span>AJAX &amp; XML Hub</span><span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">API</span></a>
-        <a href="/settings.html" class="sidebar-link"><i class="bi bi-gear-fill"></i><span>Settings &amp; AI Key</span></a>
+        <a href="/xml-center.html" class="sidebar-link"><i class="bi bi-arrow-repeat text-primary"></i><span>Data &amp; Sync Hub</span><span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">Live</span></a>
+        <a href="/settings.html" class="sidebar-link"><i class="bi bi-gear-fill"></i><span>Settings</span></a>
     </nav>
     <div class="sidebar-footer">
         <div class="sidebar-user-card justify-content-between">
             <div class="d-flex align-items-center">
                 <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">A</div>
-                <div><div class="small fw-semibold text-white">Administrator</div><div class="text-muted" style="font-size: 0.7rem;">Supabase Cloud</div></div>
+                <div><div class="small fw-semibold text-white">Administrator</div><div class="text-muted" style="font-size: 0.7rem;">Workspace Admin</div></div>
             </div>
             <a href="/login.html" class="btn btn-sm btn-outline-danger p-1 px-2" title="Sign Out"><i class="bi bi-box-arrow-right"></i></a>
         </div>
@@ -52,7 +52,7 @@
             <button class="btn btn-sm btn-outline-secondary d-lg-none me-3" id="sidebarToggleBtn" type="button"><i class="bi bi-list fs-5"></i></button>
             <div>
                 <h5 class="m-0 fw-bold">Human-in-the-Loop Governance</h5>
-                <small class="text-muted">Supabase &bull; Review, approve, or reject generated deliverables</small>
+                <small class="text-muted">Review, approve, or request revisions on deliverables</small>
             </div>
         </div>
         <div class="d-flex align-items-center gap-2">
@@ -143,7 +143,7 @@ async function loadApprovals() {
 
     } catch (e) {
         console.error('Failed to load approvals:', e);
-        showAlert('danger', 'Error connecting to Supabase Approvals API: ' + e.message);
+        showAlert('danger', "We're having trouble loading approvals right now. Please try again.");
     }
 }
 
@@ -189,7 +189,7 @@ function renderPending(pending) {
 
                     <!-- AI Result Output Preview -->
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold text-primary"><i class="bi bi-file-earmark-code me-1"></i>Submitted AI Solution Preview</label>
+                        <label class="form-label small fw-semibold text-primary"><i class="bi bi-file-earmark-check me-1"></i>Deliverable Preview</label>
                         <div class="p-3 rounded-2 bg-dark text-light border font-monospace small" style="max-height: 220px; overflow-y: auto;">
                             ${parseSimpleMarkdown(t.result_content || 'No output recorded.')}
                         </div>
@@ -252,13 +252,14 @@ async function submitDecision(taskId, resultId, decision) {
         });
         const d = await res.json();
         if (res.ok) {
-            showAlert('success', `Task #${taskId} successfully marked as ${decision === 'APPROVE' ? 'COMPLETED' : 'REJECTED'}!`);
+            showAlert('success', `Task #${taskId} has been ${decision === 'APPROVE' ? 'approved and marked completed' : 'rejected'}.`);
             loadApprovals();
         } else {
-            showAlert('danger', d.error || 'Failed to submit decision');
+            showAlert('danger', d.error || "We couldn't save your review right now. Please try again.");
         }
     } catch (e) {
-        showAlert('danger', 'Network error: ' + e.message);
+        console.error('Submit decision error:', e);
+        showAlert('danger', "We couldn't save your review right now. Please try again.");
     }
 }
 

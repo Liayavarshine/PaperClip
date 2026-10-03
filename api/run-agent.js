@@ -3,15 +3,15 @@ const { query } = require('./db');
 function generateRoleOutput(role, taskTitle, agentName) {
   const r = (role || '').toLowerCase();
   if (r.includes('developer')) {
-    return `### 💻 Developer Solution: ${taskTitle}\n\n**Agent**: ${agentName} (Full-Stack Engineer)\n\n#### Java Controller Implementation\n\`\`\`java\n@WebServlet("/event/register")\npublic class RegistrationServlet extends HttpServlet {\n    protected void doPost(HttpServletRequest req, HttpServletResponse resp) {\n        // Validated MVC implementation with Supabase/PostgreSQL DAO\n    }\n}\n\`\`\`\n\n- [x] Input sanitization against SQL injection\n- [x] Unique roll number validation verified.`;
+    return `### 💻 Engineering Solution: ${taskTitle}\n\n**Agent**: ${agentName} (Software Engineer)\n\n#### Implementation Overview\n\`\`\`javascript\n// Automated registration and confirmation workflow\nexport async function handleRegistration(request) {\n    const payload = await request.json();\n    return {\n        status: 'confirmed',\n        referenceId: 'REG-' + Date.now()\n    };\n}\n\`\`\`\n\n- [x] Input validation and verification complete\n- [x] Confirmation notifications scheduled\n- [x] Audit record generated and stored`;
   }
   if (r.includes('designer')) {
-    return `### 🎨 UI/UX Design System: ${taskTitle}\n\n**Agent**: ${agentName} (Designer Persona)\n\n\`\`\`html\n<div class="event-card shadow-lg p-4 rounded-4 bg-white">\n  <h2 class="fw-bold">College TechFest 2026</h2>\n  <button class="btn btn-primary">Register Now</button>\n</div>\n\`\`\`\n- Modern responsive grid with accessible form labels.`;
+    return `### 🎨 UI/UX Design System: ${taskTitle}\n\n**Agent**: ${agentName} (Design Specialist)\n\n\`\`\`html\n<div class="event-card shadow-lg p-4 rounded-4 bg-white">\n  <h2 class="fw-bold">Campus TechFest 2026</h2>\n  <button class="btn btn-primary">Register Now</button>\n</div>\n\`\`\`\n- Modern responsive layout with accessible visual hierarchy\n- High-contrast button styles and clean form spacing`;
   }
   if (r.includes('tester')) {
-    return `### 🧪 Test Automation Matrix: ${taskTitle}\n\n**Agent**: ${agentName} (QA Lead)\n\n\`\`\`java\n@Test\nvoid testDuplicateRollFails() {\n    assertFalse(registerDuplicate("21CS042"));\n}\n\`\`\`\n- 4 Test Scenarios verified against edge cases.`;
+    return `### 🧪 Quality Assurance & Test Matrix: ${taskTitle}\n\n**Agent**: ${agentName} (QA Specialist)\n\n\`\`\`javascript\ndescribe('Registration Workflow', () => {\n    test('handles valid input and prevents duplicates', async () => {\n        const result = await processRegistration({ id: 'STU-1024' });\n        expect(result.status).toBe('confirmed');\n    });\n});\n\`\`\`\n- 4 test scenarios verified across edge cases\n- Zero regressions detected`;
   }
-  return `### 📋 Solution: ${taskTitle}\n\nExecuted by ${agentName} (${role}). Deliverable ready for administrative sign-off.`;
+  return `### 📋 Completed Deliverable: ${taskTitle}\n\nPrepared by ${agentName} (${role}). Deliverable is ready for review.`;
 }
 
 module.exports = async function handler(req, res) {
@@ -75,8 +75,8 @@ module.exports = async function handler(req, res) {
 
     await query(`
       INSERT INTO agent_activity (agent_id, task_id, action, status, details, cost)
-      VALUES ($1, $2, 'AI Task Executed (Vercel)', 'Success', $3, $4)
-    `, [t.assigned_agent_id, t.task_id, `${t.agent_name} generated output (${tokens} tokens)`, cost]);
+      VALUES ($1, $2, 'Task Executed', 'Success', $3, $4)
+    `, [t.assigned_agent_id, t.task_id, `${t.agent_name} completed task (${tokens} compute units)`, cost]);
 
     if (format === 'xml') {
       res.setHeader('Content-Type', 'application/xml;charset=UTF-8');
@@ -109,6 +109,6 @@ module.exports = async function handler(req, res) {
 
   } catch (err) {
     console.error('Run Agent error:', err);
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: "We're having trouble running this task right now. Please try again." });
   }
 };

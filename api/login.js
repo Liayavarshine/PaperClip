@@ -57,6 +57,6 @@ module.exports = async function handler(req, res) {
 
   } catch (err) {
     console.error('Login error:', err);
-    return res.status(500).json({ error: 'Authentication service error: ' + err.message });
+    return res.status(500).json({ error: "We're having trouble signing you in right now. Please try again." });
   }
 };

@@ -31,6 +31,6 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ activities: result.rows });
   } catch (err) {
     console.error('Activity logs API error:', err);
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: "We're having trouble retrieving activity logs right now. Please try again." });
   }
 };

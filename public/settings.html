@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Settings &amp; AI Config | Paperclip AI</title>
+    <title>Workspace Settings | Paperclip AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -32,14 +32,14 @@
         <div class="nav-section-title mt-3">Governance &amp; Review</div>
         <a href="/approvals.html" class="sidebar-link"><i class="bi bi-check2-circle"></i><span>Human Approvals</span></a>
         <a href="/activity-logs.html" class="sidebar-link"><i class="bi bi-activity"></i><span>Activity Logs</span></a>
-        <a href="/xml-center.html" class="sidebar-link"><i class="bi bi-filetype-xml text-warning"></i><span>AJAX &amp; XML Hub</span><span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">API</span></a>
-        <a href="/settings.html" class="sidebar-link active"><i class="bi bi-gear-fill"></i><span>Settings &amp; AI Key</span></a>
+        <a href="/xml-center.html" class="sidebar-link"><i class="bi bi-arrow-repeat text-primary"></i><span>Data &amp; Sync Hub</span><span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">Live</span></a>
+        <a href="/settings.html" class="sidebar-link active"><i class="bi bi-gear-fill"></i><span>Settings</span></a>
     </nav>
     <div class="sidebar-footer">
         <div class="sidebar-user-card justify-content-between">
             <div class="d-flex align-items-center">
                 <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">A</div>
-                <div><div class="small fw-semibold text-white">Administrator</div><div class="text-muted" style="font-size: 0.7rem;">Supabase Cloud</div></div>
+                <div><div class="small fw-semibold text-white">Administrator</div><div class="text-muted" style="font-size: 0.7rem;">Workspace Admin</div></div>
             </div>
             <a href="/login.html" class="btn btn-sm btn-outline-danger p-1 px-2" title="Sign Out"><i class="bi bi-box-arrow-right"></i></a>
         </div>
@@ -51,8 +51,8 @@
         <div class="d-flex align-items-center">
             <button class="btn btn-sm btn-outline-secondary d-lg-none me-3" id="sidebarToggleBtn" type="button"><i class="bi bi-list fs-5"></i></button>
             <div>
-                <h5 class="m-0 fw-bold">Settings &amp; Configuration</h5>
-                <small class="text-muted">Supabase &bull; Gemini API, token costing &amp; deployment environment</small>
+                <h5 class="m-0 fw-bold">Workspace Settings</h5>
+                <small class="text-muted">Preferences, usage rates, and system connectivity</small>
             </div>
         </div>
         <div class="d-flex align-items-center gap-2">
@@ -66,67 +66,67 @@
         <div class="container-fluid" style="max-width: 860px;">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div>
-                    <h4 class="fw-bold m-0">Settings &amp; Integration</h4>
-                    <p class="text-muted small m-0">Manage Google Gemini API credentials, token costing, Supabase database, and UI preferences.</p>
+                    <h4 class="fw-bold m-0">Settings &amp; Preferences</h4>
+                    <p class="text-muted small m-0">Configure optional AI intelligence, usage rates, and appearance preferences.</p>
                 </div>
             </div>
 
             <div class="card-surface p-4 shadow-sm mb-4">
                 <form id="settingsForm" onsubmit="saveSettings(event)">
-                    <!-- Section 1: AI API Configuration -->
+                    <!-- Section 1: AI Intelligence Connection -->
                     <div class="mb-4 pb-3 border-bottom border-subtle">
-                        <h6 class="fw-bold mb-2 text-white"><i class="bi bi-cpu-fill text-primary me-2"></i>AI Provider Integration (Google Gemini)</h6>
+                        <h6 class="fw-bold mb-2 text-white"><i class="bi bi-cpu-fill text-primary me-2"></i>AI Intelligence Connection</h6>
                         <p class="text-muted small mb-3">
-                            Connect your Google Gemini API key for live generative model execution. If left blank, the built-in resilient role-based AI simulator will execute automatically for offline evaluation and viva demos.
+                            Provide an optional AI service access key for enhanced live response generation. If not provided, Paperclip provides built-in intelligent responses automatically.
                         </p>
 
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold" for="geminiApiKey">Google Gemini API Key</label>
+                            <label class="form-label small fw-semibold" for="geminiApiKey">AI Access Key</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
-                                <input type="password" class="form-control font-monospace" id="geminiApiKey" placeholder="AIzaSy...">
+                                <input type="password" class="form-control font-monospace" id="geminiApiKey" placeholder="Enter access key (optional)">
                                 <button class="btn btn-outline-secondary" type="button" onclick="const p = document.getElementById('geminiApiKey'); p.type = (p.type === 'password' ? 'text' : 'password');">
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>
-                            <small class="text-muted" style="font-size: 0.72rem;">Stored securely in Supabase <code>system_settings</code> table.</small>
+                            <small class="text-muted" style="font-size: 0.72rem;">Stored securely in your workspace configuration.</small>
                         </div>
                     </div>
 
-                    <!-- Section 2: Token Billing & Telemetry -->
+                    <!-- Section 2: Usage & Spending Rates -->
                     <div class="mb-4 pb-3 border-bottom border-subtle">
-                        <h6 class="fw-bold mb-2 text-white"><i class="bi bi-calculator text-success me-2"></i>Cost Monitoring Formula</h6>
+                        <h6 class="fw-bold mb-2 text-white"><i class="bi bi-calculator text-success me-2"></i>Usage &amp; Spending Rates</h6>
                         <p class="text-muted small mb-3">
-                            Define the estimated token cost rate in Indian Rupees (₹) to track agent budgets and trigger threshold protections.
+                            Define the estimated rate in Indian Rupees (₹) to monitor team spending and enforce budget limits.
                         </p>
 
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold" for="costPer1k">Cost in INR (₹) per 1,000 Tokens</label>
+                                <label class="form-label small fw-semibold" for="costPer1k">Usage Rate in INR (₹) per 1,000 units</label>
                                 <div class="input-group">
                                     <span class="input-group-text">₹</span>
                                     <input type="number" step="0.01" class="form-control" id="costPer1k" value="0.05">
                                 </div>
-                                <small class="text-muted" style="font-size: 0.72rem;">Default: ₹0.05 per 1,000 tokens</small>
+                                <small class="text-muted" style="font-size: 0.72rem;">Standard rate: ₹0.05 per 1,000 units</small>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold" for="orgName">Virtual Organization Name</label>
+                                <label class="form-label small fw-semibold" for="orgName">Workspace / Organization Name</label>
                                 <input type="text" class="form-control" id="orgName" value="CampusHub Virtual Organization">
                             </div>
                         </div>
                     </div>
 
-                    <!-- Section 3: User Preferences & Cookies -->
+                    <!-- Section 3: Appearance & Preferences -->
                     <div class="mb-4 pb-3 border-bottom border-subtle">
-                        <h6 class="fw-bold mb-2 text-white"><i class="bi bi-cookie text-warning me-2"></i>User Preferences &amp; Cookies</h6>
+                        <h6 class="fw-bold mb-2 text-white"><i class="bi bi-palette text-warning me-2"></i>Appearance &amp; Preferences</h6>
                         <p class="text-muted small mb-3">
-                            Theme preferences and "Remember Me" credentials are maintained via browser cookies without storing sensitive passwords.
+                            Choose your preferred theme for the workspace.
                         </p>
 
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold" for="themeSelect">Default Interface Theme (Cookie)</label>
+                            <label class="form-label small fw-semibold" for="themeSelect">Interface Theme</label>
                             <select class="form-select" id="themeSelect" onchange="setTheme(this.value, true)">
-                                <option value="dark">Dark Mode (Paperclip Obsidian)</option>
+                                <option value="dark">Dark Mode (Obsidian)</option>
                                 <option value="light">Light Mode (Clean Modern)</option>
                             </select>
                         </div>
@@ -134,43 +134,43 @@
 
                     <div class="d-flex justify-content-end gap-2">
                         <button type="submit" class="btn btn-primary fw-semibold px-4" id="saveSettingsBtn">
-                            <i class="bi bi-check2-circle me-1"></i> Save System Settings
+                            <i class="bi bi-check2-circle me-1"></i> Save Changes
                         </button>
                     </div>
                 </form>
             </div>
 
-            <!-- Danger Zone / Demo Tools Card -->
-            <div class="card-surface p-4 border border-danger-subtle">
-                <h6 class="fw-bold text-danger mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>Demonstration Reset Sandbox</h6>
+            <!-- Spending Reset Utility Card -->
+            <div class="card-surface p-4 border border-warning-subtle mb-4">
+                <h6 class="fw-bold text-warning mb-2"><i class="bi bi-arrow-counterclockwise me-2"></i>Reset Spending Counters</h6>
                 <p class="text-muted small mb-3">
-                    Need to restart your budget testing during a demonstration or viva examination? Reset all agent utilized expenses back to ₹0.00 in a single click.
+                    Need to clear current spending meters for a fresh cycle? Reset all agent spending counters back to ₹0.00 in a single click.
                 </p>
-                <button type="button" class="btn btn-outline-danger btn-sm fw-semibold" onclick="resetAllBudgets()">
-                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset All Agent Budgets to ₹0.00
+                <button type="button" class="btn btn-outline-warning btn-sm fw-semibold" onclick="resetAllBudgets()">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset All Spending Counters
                 </button>
             </div>
 
-            <!-- Deployment Architecture Card -->
-            <div class="card-surface p-4 mt-4">
-                <h6 class="fw-bold text-white mb-2"><i class="bi bi-cloud-check-fill text-info me-2"></i>Multi-Platform Deployment Status</h6>
+            <!-- System Status & Connectivity Card -->
+            <div class="card-surface p-4">
+                <h6 class="fw-bold text-white mb-2"><i class="bi bi-shield-check text-info me-2"></i>System Status &amp; Connectivity</h6>
                 <div class="row g-3 text-muted small mt-1">
-                    <div class="col-md-6">
-                        <div class="p-3 rounded-2 bg-body-tertiary border">
-                            <strong class="text-white d-block mb-1"><i class="bi bi-server me-1 text-primary"></i>Apache Tomcat 10.1 (WAR)</strong>
-                            <span>Serves Java 17+, Jakarta Servlets, JSPs, JDBC, XML DOM parser at <code>/paperclip</code>.</span>
+                    <div class="col-md-4">
+                        <div class="p-3 rounded-2 bg-body-tertiary border h-100">
+                            <strong class="text-white d-block mb-1"><i class="bi bi-check-circle-fill me-1 text-success"></i>Workspace Platform</strong>
+                            <span>Operational &bull; Real-time synchronization active</span>
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="p-3 rounded-2 bg-body-tertiary border">
-                            <strong class="text-white d-block mb-1"><i class="bi bi-triangle-fill me-1 text-light"></i>Vercel Cloud Serverless</strong>
-                            <span>Serves Node.js serverless functions in <code>/api</code> and static frontend with AJAX &amp; XML support.</span>
+                    <div class="col-md-4">
+                        <div class="p-3 rounded-2 bg-body-tertiary border h-100">
+                            <strong class="text-white d-block mb-1"><i class="bi bi-cloud-check-fill me-1 text-primary"></i>Cloud Storage</strong>
+                            <span>Connected &bull; Automated synchronization active</span>
                         </div>
                     </div>
-                    <div class="col-12">
-                        <div class="p-3 rounded-2 bg-body-tertiary border">
-                            <strong class="text-white d-block mb-1"><i class="bi bi-database-fill me-1 text-success"></i>Supabase Cloud (PostgreSQL 14+)</strong>
-                            <span>Single unified PostgreSQL cloud database serving both Apache Tomcat and Vercel simultaneously.</span>
+                    <div class="col-md-4">
+                        <div class="p-3 rounded-2 bg-body-tertiary border h-100">
+                            <strong class="text-white d-block mb-1"><i class="bi bi-lock-fill me-1 text-warning"></i>Security &amp; Privacy</strong>
+                            <span>Private workspace &bull; Secure credential protection</span>
                         </div>
                     </div>
                 </div>
@@ -223,20 +223,21 @@ async function saveSettings(e) {
         });
         const d = await res.json();
         if (res.ok) {
-            showAlert('success', 'Settings successfully saved to Supabase!');
+            showAlert('success', 'Changes saved successfully.');
         } else {
-            showAlert('danger', d.error || 'Failed to save settings');
+            showAlert('danger', d.error || "We couldn't save your changes. Please try again.");
         }
     } catch (err) {
-        showAlert('danger', 'Network error: ' + err.message);
+        console.error('Settings save error:', err);
+        showAlert('danger', "We couldn't save your changes. Please try again.");
     } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Save System Settings';
+        btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Save Changes';
     }
 }
 
 async function resetAllBudgets() {
-    if (!confirm('Are you sure you want to reset all agent used budgets to ₹0.00?')) return;
+    if (!confirm('Are you sure you want to reset all spending counters back to ₹0.00?')) return;
 
     try {
         const res = await fetch('/api/settings', {
@@ -246,12 +247,13 @@ async function resetAllBudgets() {
         });
         const d = await res.json();
         if (res.ok) {
-            showAlert('success', d.message || 'All agent budgets have been reset to ₹0.00!');
+            showAlert('success', 'All spending counters have been reset successfully.');
         } else {
-            showAlert('danger', d.error || 'Failed to reset budgets');
+            showAlert('danger', d.error || "We couldn't reset spending counters. Please try again.");
         }
     } catch (err) {
-        showAlert('danger', 'Network error: ' + err.message);
+        console.error('Reset budgets error:', err);
+        showAlert('danger', "We couldn't reset spending counters. Please try again.");
     }
 }
 

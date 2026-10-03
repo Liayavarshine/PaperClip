@@ -159,3 +159,35 @@ function parseSimpleMarkdown(markdown) {
 
     return html;
 }
+
+/**
+ * Safe fetch JSON wrapper with user-friendly error guidance
+ */
+async function fetchJsonSafe(url, options) {
+    let res;
+    try {
+        res = await fetch(url, options);
+    } catch (netErr) {
+        console.error('Connection failure:', netErr);
+        throw new Error("We're having trouble connecting right now. Please check your connection and try again.");
+    }
+
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok) {
+        let msg = "Something went wrong on our side. Please try again later.";
+        try {
+            const err = await res.json();
+            if (err && (err.error || err.message)) msg = err.error || err.message;
+        } catch (e) {
+            console.error('Server status error:', res.status);
+        }
+        throw new Error(msg);
+    }
+
+    if (!contentType.includes('application/json')) {
+        console.error('Unexpected content-type received:', contentType);
+        throw new Error("We couldn't process this request right now. Please try again.");
+    }
+
+    return res.json();
+}

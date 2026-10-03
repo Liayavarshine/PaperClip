@@ -66,17 +66,17 @@
 
                         <!-- AI Provider & Model -->
                         <div class="col-md-6">
-                            <label class="form-label" for="aiProvider">AI Provider Engine</label>
+                            <label class="form-label" for="aiProvider">Intelligence Engine</label>
                             <select class="form-select" id="aiProvider" name="aiProvider">
                                 <option value="Google Gemini" ${agent.aiProvider == 'Google Gemini' ? 'selected' : ''}>Google Gemini (Recommended)</option>
                                 <option value="Anthropic Claude" ${agent.aiProvider == 'Anthropic Claude' ? 'selected' : ''}>Anthropic Claude</option>
                                 <option value="OpenAI" ${agent.aiProvider == 'OpenAI' ? 'selected' : ''}>OpenAI</option>
-                                <option value="Local LLM" ${agent.aiProvider == 'Local LLM' ? 'selected' : ''}>Local LLM / Ollama</option>
+                                <option value="Local LLM" ${agent.aiProvider == 'Local LLM' ? 'selected' : ''}>Local LLM</option>
                             </select>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label" for="aiModel">AI Model Identifier</label>
+                            <label class="form-label" for="aiModel">Capability Tier</label>
                             <input type="text" class="form-control" id="aiModel" name="aiModel" 
                                    placeholder="gemini-1.5-flash" value="${agent.aiModel}">
                         </div>
@@ -125,10 +125,10 @@
 
                         <!-- System Prompt / Persona Instructions -->
                         <div class="col-12">
-                            <label class="form-label" for="systemPrompt">Persona System Instruction (Custom Prompt)</label>
+                            <label class="form-label" for="systemPrompt">Working Style &amp; Instructions</label>
                             <textarea class="form-control" id="systemPrompt" name="systemPrompt" rows="3" 
-                                      placeholder="You are an expert specialist... Focus on clean code, validation, and design patterns.">${agent.systemPrompt}</textarea>
-                            <small class="text-muted" style="font-size: 0.72rem;">This instruction is prepended to every task prompt sent to the AI API.</small>
+                                      placeholder="You are an expert specialist... Focus on high quality, thorough planning, and user experience.">${agent.systemPrompt}</textarea>
+                            <small class="text-muted" style="font-size: 0.72rem;">These instructions guide how the agent approaches and completes every assigned task.</small>
                         </div>
                     </div>
 

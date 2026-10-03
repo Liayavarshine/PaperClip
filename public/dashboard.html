@@ -32,14 +32,14 @@
         <div class="nav-section-title mt-3">Governance &amp; Review</div>
         <a href="/approvals.html" class="sidebar-link"><i class="bi bi-check2-circle"></i><span>Human Approvals</span></a>
         <a href="/activity-logs.html" class="sidebar-link"><i class="bi bi-activity"></i><span>Activity Logs</span></a>
-        <a href="/xml-center.html" class="sidebar-link"><i class="bi bi-filetype-xml text-warning"></i><span>AJAX &amp; XML Hub</span><span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">API</span></a>
-        <a href="/settings.html" class="sidebar-link"><i class="bi bi-gear-fill"></i><span>Settings &amp; AI Key</span></a>
+        <a href="/xml-center.html" class="sidebar-link"><i class="bi bi-arrow-repeat text-primary"></i><span>Data &amp; Sync Hub</span><span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">Live</span></a>
+        <a href="/settings.html" class="sidebar-link"><i class="bi bi-gear-fill"></i><span>Settings</span></a>
     </nav>
     <div class="sidebar-footer">
         <div class="sidebar-user-card justify-content-between">
             <div class="d-flex align-items-center">
                 <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">A</div>
-                <div><div class="small fw-semibold text-white">Administrator</div><div class="text-muted" style="font-size: 0.7rem;">Supabase Cloud</div></div>
+                <div><div class="small fw-semibold text-white">Administrator</div><div class="text-muted" style="font-size: 0.7rem;">Workspace Admin</div></div>
             </div>
             <a href="/login.html" class="btn btn-sm btn-outline-danger p-1 px-2" title="Sign Out"><i class="bi bi-box-arrow-right"></i></a>
         </div>
@@ -52,7 +52,7 @@
             <button class="btn btn-sm btn-outline-secondary d-lg-none me-3" id="sidebarToggleBtn" type="button"><i class="bi bi-list fs-5"></i></button>
             <div>
                 <h5 class="m-0 fw-bold">Executive Dashboard</h5>
-                <small class="text-muted">Supabase &bull; CampusHub Virtual AI Organization</small>
+                <small class="text-muted">CampusHub Virtual AI Organization</small>
             </div>
         </div>
         <div class="d-flex align-items-center gap-2">
@@ -62,14 +62,14 @@
     </header>
 
     <main class="content-body">
-        <!-- Live AJAX + XML Banner -->
-        <div class="alert alert-info py-2 d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <i class="bi bi-filetype-xml text-primary fs-5 me-2"></i>
-                <span class="small fw-semibold">Live Telemetry active via AJAX &amp; XML</span>
-                <span class="badge bg-primary text-white ms-2" style="font-size: 0.65rem;">XMLHttpRequest</span>
+        <!-- Live Real-Time Sync Banner -->
+        <div class="alert alert-secondary d-flex justify-content-between align-items-center mb-4 py-2 border-dashed rounded-3">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-arrow-repeat text-primary fs-5 me-2"></i>
+                <span class="small fw-semibold">Real-time sync active</span>
+                <span class="badge bg-success-subtle text-success ms-2" style="font-size: 0.65rem;">Live</span>
             </div>
-            <button class="btn btn-sm btn-outline-primary py-0 px-2" onclick="refreshDashboardXml()"><i class="bi bi-arrow-clockwise me-1"></i>Poll XML via AJAX</button>
+            <button class="btn btn-sm btn-outline-primary py-0 px-2" onclick="refreshDashboardXml()"><i class="bi bi-arrow-clockwise me-1"></i>Sync Latest Data</button>
         </div>
 
         <!-- KPI Metric Cards -->
@@ -252,7 +252,7 @@ async function loadDashboard() {
 }
 
 /**
- * Poll live XML feed via native AJAX XMLHttpRequest
+ * Sync live workspace data
  */
 function refreshDashboardXml() {
     const xhr = new XMLHttpRequest();
@@ -261,11 +261,16 @@ function refreshDashboardXml() {
         if (xhr.readyState === 4 && xhr.status === 200) {
             const xml = xhr.responseXML;
             if (xml) {
-                const total = xml.getElementsByTagName('totalAgents')[0].textContent;
-                const used = xml.getElementsByTagName('usedBudget')[0].textContent;
+                const total = xml.getElementsByTagName('totalAgents')[0]?.textContent || '0';
+                const used = xml.getElementsByTagName('usedBudget')[0]?.textContent || '0';
                 document.getElementById('statTotalAgents').textContent = total;
                 document.getElementById('statUsedCost').textContent = '₹' + Number(used).toFixed(2);
-                alert('AJAX + XML poll successful! Parsed live organization telemetry directly from XML response.');
+                
+                const bannerText = document.querySelector('.alert-secondary .small.fw-semibold');
+                if (bannerText) {
+                    bannerText.textContent = `Synced just now (${total} agents active)`;
+                    setTimeout(() => { bannerText.textContent = 'Real-time sync active'; }, 3000);
+                }
             }
         }
     };

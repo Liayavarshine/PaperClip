@@ -91,6 +91,6 @@ module.exports = async function handler(req, res) {
 
   } catch (err) {
     console.error('Agents API error:', err);
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: "We're having trouble retrieving agent data right now. Please try again." });
   }
 };

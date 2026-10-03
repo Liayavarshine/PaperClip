@@ -44,13 +44,13 @@
             <span>Activity Logs</span>
         </a>
         <a href="${pageContext.request.contextPath}/xml-center" class="sidebar-link ${activePage == 'xml-center' ? 'active' : ''}">
-            <i class="bi bi-filetype-xml text-warning"></i>
-            <span>AJAX &amp; XML Hub</span>
-            <span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">API</span>
+            <i class="bi bi-arrow-repeat text-warning"></i>
+            <span>Data &amp; Sync Hub</span>
+            <span class="badge bg-primary-subtle text-primary rounded-pill ms-auto px-2" style="font-size: 0.65rem;">Live</span>
         </a>
         <a href="${pageContext.request.contextPath}/settings" class="sidebar-link ${activePage == 'settings' ? 'active' : ''}">
             <i class="bi bi-gear-fill"></i>
-            <span>Settings &amp; AI Key</span>
+            <span>Settings</span>
         </a>
     </nav>
 

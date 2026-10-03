@@ -67,7 +67,7 @@ module.exports = async function handler(req, res) {
   } catch (err) {
     console.error('XML Agents error:', err);
     res.setHeader('Content-Type', 'application/xml;charset=UTF-8');
-    return res.status(500).send(`<error><message>${escapeXml(err.message)}</message></error>`);
+    return res.status(500).send(`<error><message>We're having trouble retrieving organization data right now. Please try again.</message></error>`);
   }
 };
 

@@ -47,13 +47,13 @@
                             <label class="form-label" for="goal">Objective / Defined Goal Statement *</label>
                             <textarea class="form-control" id="goal" name="goal" rows="3" required
                                       placeholder="e.g. Build an Online College Event Registration System with event catalog, online student registration, payment processing, and admin reporting.">${project.goal}</textarea>
-                            <small class="text-muted" style="font-size: 0.72rem;">This goal statement will be fed into the context of every AI agent executing tasks under this project.</small>
+                            <small class="text-muted" style="font-size: 0.72rem;">This goal statement guides every agent executing tasks under this project.</small>
                         </div>
 
                         <div class="col-12">
                             <label class="form-label" for="description">Detailed Description &amp; Background</label>
                             <textarea class="form-control" id="description" name="description" rows="2" 
-                                      placeholder="Provide technical or business background for the AI workforce">${project.description}</textarea>
+                                      placeholder="Provide context and background for your team">${project.description}</textarea>
                         </div>
 
                         <div class="col-md-4">

@@ -153,7 +153,7 @@ public class AIAgentExecutionServlet extends HttpServlet {
             ));
 
             response.sendRedirect(request.getContextPath() + "/tasks?action=view&id=" + taskId +
-                    "&error=" + java.net.URLEncoder.encode("AI Execution Failed: " + e.getMessage(), java.nio.charset.StandardCharsets.UTF_8));
+                    "&error=" + java.net.URLEncoder.encode("We encountered an issue while running this task. Please try again.", java.nio.charset.StandardCharsets.UTF_8));
         }
     }
 }

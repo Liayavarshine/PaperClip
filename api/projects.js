@@ -43,6 +43,6 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (err) {
     console.error('Projects API error:', err);
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: "We're having trouble retrieving project data right now. Please try again." });
   }
 };

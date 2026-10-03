@@ -55,7 +55,7 @@ public class XmlCenterServlet extends HttpServlet {
         if ("import_xml".equalsIgnoreCase(action)) {
             String xmlPayload = request.getParameter("xmlPayload");
             if (xmlPayload == null || xmlPayload.trim().isEmpty()) {
-                request.setAttribute("errorMessage", "XML payload is required.");
+                request.setAttribute("errorMessage", "Please provide task data to import.");
                 doGet(request, response);
                 return;
             }
@@ -72,7 +72,7 @@ public class XmlCenterServlet extends HttpServlet {
                 String priority = XmlUtil.getElementText(root, "priority", "MEDIUM");
 
                 if (title == null || title.isEmpty() || description == null || description.isEmpty()) {
-                    request.setAttribute("errorMessage", "Invalid XML: <title> and <description> tags are mandatory.");
+                    request.setAttribute("errorMessage", "Please ensure both a title and description are provided.");
                     doGet(request, response);
                     return;
                 }
@@ -91,9 +91,9 @@ public class XmlCenterServlet extends HttpServlet {
                 activityDAO.logActivity(new AgentActivity(
                         task.getAssignedAgentId(),
                         task.getTaskId(),
-                        "Task Imported (XML DOM)",
+                        "Task Imported",
                         "Success",
-                        "Task '" + task.getTitle() + "' successfully parsed from XML and inserted into Supabase",
+                        "Task '" + task.getTitle() + "' successfully imported",
                         BigDecimal.ZERO
                 ));
 
@@ -101,7 +101,7 @@ public class XmlCenterServlet extends HttpServlet {
 
             } catch (Exception e) {
                 e.printStackTrace();
-                request.setAttribute("errorMessage", "XML Parsing Error: " + e.getMessage());
+                request.setAttribute("errorMessage", "We couldn't process this information. Please check the format and try again.");
                 doGet(request, response);
             }
         } else {
