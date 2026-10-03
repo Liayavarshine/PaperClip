@@ -55,12 +55,20 @@ module.exports = async function handler(req, res) {
         RETURNING approval_id
       `, [parseInt(taskId), resultId ? parseInt(resultId) : null, reviewerId ? parseInt(reviewerId) : null, action, comments || '']);
 
-      await query(`UPDATE tasks SET status = $1, completed_at = CASE WHEN $1 = 'COMPLETED' THEN CURRENT_TIMESTAMP ELSE NULL END WHERE task_id = $2`, [newStatus, parseInt(taskId)]);
+      if (isApprove) {
+        await query(`UPDATE tasks SET status = 'COMPLETED', completed_at = CURRENT_TIMESTAMP WHERE task_id = $1`, [parseInt(taskId)]);
+      } else {
+        await query(`UPDATE tasks SET status = 'REJECTED', completed_at = NULL WHERE task_id = $1`, [parseInt(taskId)]);
+      }
+
+      // Retrieve agent_id for activity log if available
+      const tRes = await query(`SELECT assigned_agent_id FROM tasks WHERE task_id = $1`, [parseInt(taskId)]);
+      const agentId = (tRes.rows.length > 0) ? tRes.rows[0].assigned_agent_id : null;
 
       await query(`
-        INSERT INTO agent_activity (task_id, action, status, details, cost)
-        VALUES ($1, $2, $3, $4, 0)
-      `, [parseInt(taskId), `Task ${action}`, action, comments ? `Review: ${comments}` : 'Review decision applied']);
+        INSERT INTO agent_activity (agent_id, task_id, action, status, details, cost)
+        VALUES ($1, $2, $3, $4, $5, 0)
+      `, [agentId, parseInt(taskId), `Task ${action}`, action, comments ? `Review: ${comments}` : 'Review decision applied']);
 
       return res.status(200).json({ success: true, approvalId: ins.rows[0].approval_id, newStatus });
     }
