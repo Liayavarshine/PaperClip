@@ -91,18 +91,6 @@ The system allows an administrator to:
 
 ---
 
-## 🗄️ Database Setup (Supabase / PostgreSQL)
-
-1. Create a free database project on [Supabase](https://supabase.com/).
-2. Open the **SQL Editor** in the Supabase dashboard.
-3. Paste the contents of [`database/supabase_schema.sql`](file:///c:/Users/dell/Desktop/Projects/PaperClip/database/supabase_schema.sql) and execute.
-4. The schema automatically creates:
-   - Tables: `users`, `agents`, `projects`, `tasks`, `task_results`, `approvals`, `agent_activity`, `system_settings`.
-   - Constraints, foreign keys with `ON DELETE CASCADE`.
-   - Preloaded seed data: Administrator credentials (`admin@paperclip.ai` / `Admin@123`), 6 AI agents, 1 strategic initiative, and 5 assigned tasks.
-
----
-
 ## 💻 Running Locally on Apache Tomcat 10.1
 
 ### Prerequisites
@@ -135,10 +123,6 @@ copy target\paperclip.war "C:\Program Files\Apache Software Foundation\Tomcat 10
 Access the application at: **`http://localhost:8080/paperclip`**
 
 ---
-
-## ⚡ Deploying to Vercel
-
-Full step-by-step instructions are available in [`VERCEL_DEPLOYMENT.md`](file:///c:/Users/dell/Desktop/Projects/PaperClip/VERCEL_DEPLOYMENT.md).
 
 ### Quick Deployment via Vercel CLI:
 ```bash
@@ -190,53 +174,6 @@ npx vercel --prod
 |   agents | tasks | task_results | approvals | activity_logs | settings        |
 +-------------------------------------------------------------------------------+
 ```
-
-### Sample XML Telemetry Feed (`/api/xml/agents`)
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<organization name="AI Startup (CampusHub Innovations)" timestamp="2026-10-02T14:40:00Z" currency="INR (₹)">
-  <summary>
-    <totalAgents>6</totalAgents>
-    <activeAgents>6</activeAgents>
-    <totalBudget>650.00</totalBudget>
-    <usedBudget>0.0880</usedBudget>
-    <remainingBudget>649.9120</remainingBudget>
-  </summary>
-  <agents>
-    <agent id="1">
-      <name>Alex Vance</name>
-      <role>Chief Executive Officer (CEO)</role>
-      <provider>Google Gemini</provider>
-      <model>gemini-1.5-pro</model>
-      <monthlyBudget>150.00</monthlyBudget>
-      <usedBudget>0.0000</usedBudget>
-      <status>ACTIVE</status>
-    </agent>
-    <!-- Additional agents ... -->
-  </agents>
-</organization>
-```
-
----
-
-## 🎓 College Viva & Evaluation Q&A
-
-**Q1: What is the purpose of AJAX in this application?**  
-*Answer:* AJAX (Asynchronous JavaScript and XML) allows the browser to communicate with the server in the background using `XMLHttpRequest`. On the Task Board and AJAX Hub, agents are triggered, telemetry is polled, and data is updated dynamically without refreshing the web page, resulting in a responsive, desktop-like user experience.
-
-**Q2: Why use XML alongside JSON in enterprise systems?**  
-*Answer:* XML provides a strict, hierarchical, and schema-validatable structure (`XSD`/`DTD`), making it ideal for enterprise telemetry, SOAP services, and multi-system data ingestion. We use XML CDATA blocks (`<![CDATA[ ... ]]>`) so AI code output containing characters like `<` and `>` does not corrupt the document structure.
-
-**Q3: How does the DOM Parser work in Java?**  
-*Answer:* In `XmlUtil.java` and `XmlCenterServlet.java`, Java's `DocumentBuilderFactory` parses the XML string into an in-memory tree (`org.w3c.dom.Document`). We navigate nodes using methods like `getElementsByTagName()`, extract text contents, validate required fields, and insert the entities into Supabase via JDBC.
-
-**Q4: How do Tomcat and Vercel coexist in this project?**  
-*Answer:* Apache Tomcat 10.1 serves the Jakarta Java EE WAR (`Servlets`, `JSPs`, `JDBC`), while Vercel serves serverless Node.js functions (`api/`) and a modern static frontend (`public/`). Both query the same Supabase PostgreSQL database, allowing seamless demonstration across local enterprise servers and public cloud URLs.
-
-**Q5: How are budget guardrails enforced?**  
-*Answer:* Each agent has a monthly budget cap (in ₹). When an agent executes a task, token consumption is calculated (e.g. ₹0.05 per 1,000 tokens). If an agent's cumulative used budget equals or exceeds their monthly limit, the DAO immediately halts execution and logs a `Blocked` telemetry event.
-
----
 
 ## 👥 Default Credentials
 
