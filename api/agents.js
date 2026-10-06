@@ -37,6 +37,60 @@ module.exports = async function handler(req, res) {
         }
       });
 
+      // Support XML export format
+      const format = req.query.format || (req.headers.accept && req.headers.accept.includes('xml') ? 'xml' : 'json');
+      if (format === 'xml') {
+        const agentStats = await query(`
+          SELECT 
+            COUNT(*)::int AS total_agents,
+            SUM(CASE WHEN status = 'ACTIVE' THEN 1 ELSE 0 END)::int AS active_agents,
+            COALESCE(SUM(monthly_budget), 0)::float AS total_budget,
+            COALESCE(SUM(used_budget), 0)::float AS total_used_cost
+          FROM agents
+        `);
+        const agRow = agentStats.rows[0] || {};
+        const totalBudget = agRow.total_budget || 0;
+        const usedCost = agRow.total_used_cost || 0;
+        const remaining = Math.max(0, totalBudget - usedCost);
+        const usagePct = totalBudget > 0 ? Math.round((usedCost / totalBudget) * 100) : 0;
+
+        let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<organization name="AI Startup (CampusHub Innovations)" timestamp="${new Date().toISOString()}" currency="INR (₹)">
+  <summary>
+    <totalAgents>${agRow.total_agents || 0}</totalAgents>
+    <activeAgents>${agRow.active_agents || 0}</activeAgents>
+    <totalBudget>${totalBudget.toFixed(2)}</totalBudget>
+    <usedBudget>${usedCost.toFixed(2)}</usedBudget>
+    <remainingBudget>${remaining.toFixed(2)}</remainingBudget>
+    <budgetUsagePercentage>${usagePct}</budgetUsagePercentage>
+  </summary>
+  <agents>`;
+
+        for (const a of result.rows) {
+          const rem = Math.max(0, a.monthly_budget - a.used_budget);
+          const pct = a.monthly_budget > 0 ? Math.round((a.used_budget / a.monthly_budget) * 100) : 0;
+          const isExceeded = a.used_budget >= a.monthly_budget;
+          xml += `
+    <agent id="${a.agent_id}" status="${a.status}">
+      <name>${String(a.name || '').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}</name>
+      <role>${String(a.role || '').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}</role>
+      <aiProvider>${String(a.ai_provider || 'Groq').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}</aiProvider>
+      <aiModel>${String(a.ai_model || 'openai/gpt-oss-120b').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}</aiModel>
+      <monthlyBudget>${Number(a.monthly_budget).toFixed(2)}</monthlyBudget>
+      <usedBudget>${Number(a.used_budget).toFixed(2)}</usedBudget>
+      <remainingBudget>${rem.toFixed(2)}</remainingBudget>
+      <usagePercentage>${pct}</usagePercentage>
+      <isBudgetExceeded>${isExceeded}</isBudgetExceeded>
+      <parentAgentName>${String(a.parent_name || 'Root').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}</parentAgentName>
+    </agent>`;
+        }
+        xml += `
+  </agents>
+</organization>`;
+        res.setHeader('Content-Type', 'application/xml;charset=UTF-8');
+        return res.status(200).send(xml);
+      }
+
       return res.status(200).json({ agents, hierarchy });
     }
 

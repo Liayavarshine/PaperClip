@@ -1,8 +1,10 @@
 {
   "rewrites": [
-    { "source": "/api/xml/agents", "destination": "/api/xml-agents" },
-    { "source": "/api/xml/tasks", "destination": "/api/xml-tasks" },
+    { "source": "/api/xml/agents", "destination": "/api/agents?format=xml" },
+    { "source": "/api/xml/tasks", "destination": "/api/tasks?format=xml" },
     { "source": "/api/ajax/run-agent", "destination": "/api/run-agent" },
+    { "source": "/api/register", "destination": "/api/login?action=register" },
+    { "source": "/api/logout", "destination": "/api/login?action=logout" },
     { "source": "/", "destination": "/public/index.html" },
     { "source": "/assets/:path*", "destination": "/public/assets/:path*" },
     { "source": "/:page.html", "destination": "/public/:page.html" },

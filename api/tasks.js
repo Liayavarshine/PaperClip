@@ -37,6 +37,26 @@ module.exports = async function handler(req, res) {
       sql += ` ORDER BY (CASE t.priority WHEN 'URGENT' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 WHEN 'LOW' THEN 4 ELSE 5 END), t.task_id DESC`;
 
       const result = await query(sql, params);
+
+      const format = req.query.format || (req.headers.accept && req.headers.accept.includes('xml') ? 'xml' : 'json');
+      if (format === 'xml') {
+        let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<taskList count="${result.rows.length}" timestamp="${new Date().toISOString()}">`;
+        for (const t of result.rows) {
+          xml += `
+  <task id="${t.task_id}" priority="${t.priority}" status="${t.status}">
+    <title>${String(t.title || '').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}</title>
+    <description>${String(t.description || '').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}</description>
+    <projectName>${String(t.project_name || '').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}</projectName>
+    <assignedAgentName>${String(t.agent_name || 'Unassigned').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}</assignedAgentName>
+  </task>`;
+        }
+        xml += `
+</taskList>`;
+        res.setHeader('Content-Type', 'application/xml;charset=UTF-8');
+        return res.status(200).send(xml);
+      }
+
       return res.status(200).json({ tasks: result.rows });
     }
 

@@ -27,9 +27,11 @@ const MIME_TYPES = {
 
 // Route rewrites matching vercel.json
 const REWRITES = {
-  '/api/xml/agents': './api/xml-agents.js',
-  '/api/xml/tasks': './api/xml-tasks.js',
+  '/api/xml/agents': './api/agents.js',
+  '/api/xml/tasks': './api/tasks.js',
   '/api/ajax/run-agent': './api/run-agent.js',
+  '/api/register': './api/login.js',
+  '/api/logout': './api/login.js',
 };
 
 const server = http.createServer(async (req, res) => {
