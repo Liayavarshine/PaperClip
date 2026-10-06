@@ -58,13 +58,15 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Budget Exceeded', message: `Agent ${t.agent_name} has reached monthly budget limit.` });
     }
 
-    // Retrieve system settings for real Gemini execution & cost rate
+    // Retrieve system settings for Groq / Gemini AI execution & cost rate
+    let groqApiKey = process.env.GROQ_API_KEY;
     let geminiApiKey = process.env.GEMINI_API_KEY;
     let costPer1k = 0.05;
 
     try {
-      const settingsRes = await query(`SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('GEMINI_API_KEY', 'COST_PER_1K_TOKENS')`);
+      const settingsRes = await query(`SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('GROQ_API_KEY', 'GEMINI_API_KEY', 'COST_PER_1K_TOKENS')`);
       settingsRes.rows.forEach(r => {
+        if (r.setting_key === 'GROQ_API_KEY' && r.setting_value) groqApiKey = r.setting_value.trim();
         if (r.setting_key === 'GEMINI_API_KEY' && r.setting_value) geminiApiKey = r.setting_value.trim();
         if (r.setting_key === 'COST_PER_1K_TOKENS' && r.setting_value) costPer1k = parseFloat(r.setting_value) || 0.05;
       });
@@ -72,20 +74,88 @@ module.exports = async function handler(req, res) {
       // Ignore settings fetch error
     }
 
-    const model = t.ai_model || 'gemini-1.5-flash';
+    let model = t.ai_model || 'openai/gpt-oss-120b';
+    if (model.includes('gemini') && groqApiKey) {
+      model = 'openai/gpt-oss-120b';
+    }
+
     let content = '';
     let tokens = 880;
     let isLiveApi = false;
+    let providerUsed = 'Simulator';
 
-    // Real-time Google Gemini API Execution
-    if (geminiApiKey && geminiApiKey !== 'YOUR_GEMINI_API_KEY') {
+    const systemInstructions = (t.system_prompt && t.system_prompt.trim().length > 0)
+      ? t.system_prompt
+      : `You are ${t.agent_name}, an expert AI agent with the role of ${t.agent_role}.`;
+
+    const userTaskPrompt = `Project: ${t.project_name || 'Organization Initiative'}
+Project Goal: ${t.project_goal || 'Achieve operational excellence'}
+
+Assigned Task: ${t.title}
+Priority: ${t.priority || 'MEDIUM'}
+Task Details & Requirements:
+${t.description || t.title}
+
+INSTRUCTIONS FOR DELIVERABLE:
+1. Provide a direct, complete, production-ready solution tailored specifically to the requirements.
+2. If this task asks to create or design an HTML page, website, user interface, or web application:
+   - You MUST write the complete, functional, modern, self-contained HTML document.
+   - Include all needed CSS in a <style> block and JavaScript in a <script> block.
+   - Wrap the entire code in an \`\`\`html ... \`\`\` code block so the platform can render a live interactive preview directly to the user.
+   - Make it beautiful, responsive, and ready to use without placeholders or truncation.
+3. If this task asks for code (Python, Java, JavaScript, SQL, Shell, etc.):
+   - Write fully functional, clean, commented code inside appropriate markdown code blocks.
+4. If this task asks for documentation, strategy, test plans, or reports:
+   - Provide structured, detailed, professional Markdown with headings, tables, and bullet points.`;
+
+    // 1. Primary Engine: Groq API (Ultra-fast LPU inference)
+    if (groqApiKey && !groqApiKey.includes('YOUR_GROQ')) {
       try {
-        const prompt = `System Role Instructions:\n${t.system_prompt || `You are ${t.agent_name}, an AI agent with the role of ${t.agent_role}.`}\n\nProject: ${t.project_name || ''}\nProject Goal: ${t.project_goal || ''}\n\nTask: ${t.title}\nPriority: ${t.priority || 'MEDIUM'}\nDescription: ${t.description}\n\nPlease produce a complete, professional, production-ready solution suitable for this task. Format your response clearly with Markdown headings, bullet points, and code blocks if applicable.`;
+        const groqModel = (model.includes('gpt-oss') || model.includes('qwen') || model.includes('allam')) ? model : 'openai/gpt-oss-120b';
+        const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${groqApiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: groqModel,
+            messages: [
+              { role: 'system', content: systemInstructions },
+              { role: 'user', content: userTaskPrompt }
+            ],
+            temperature: 0.6,
+            max_tokens: 4096
+          })
+        });
 
-        const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiApiKey}`, {
+        if (groqRes.ok) {
+          const groqData = await groqRes.json();
+          const groqText = groqData.choices?.[0]?.message?.content;
+          if (groqText) {
+            content = groqText;
+            tokens = groqData.usage?.total_tokens || 950;
+            isLiveApi = true;
+            providerUsed = 'Groq (' + groqModel + ')';
+          }
+        } else {
+          const errBody = await groqRes.text();
+          console.error('Groq API error status:', groqRes.status, errBody);
+        }
+      } catch (groqErr) {
+        console.error('Groq API call exception:', groqErr.message);
+      }
+    }
+
+    // 2. Secondary Engine: Google Gemini API (if Groq was unavailable)
+    if (!content && geminiApiKey && !geminiApiKey.includes('YOUR_GEMINI')) {
+      try {
+        const geminiModel = model.includes('gemini') ? model : 'gemini-1.5-flash';
+        const gPrompt = `${systemInstructions}\n\n${userTaskPrompt}`;
+        const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${geminiApiKey}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          body: JSON.stringify({ contents: [{ parts: [{ text: gPrompt }] }] })
         });
 
         if (gRes.ok) {
@@ -95,16 +165,15 @@ module.exports = async function handler(req, res) {
             content = candidateText;
             tokens = gData.usageMetadata?.totalTokenCount || 880;
             isLiveApi = true;
+            providerUsed = 'Gemini (' + geminiModel + ')';
           }
-        } else {
-          console.error('Gemini API returned error status:', gRes.status, 'Falling back to role simulator');
         }
       } catch (geminiErr) {
-        console.error('Gemini API call failed:', geminiErr.message, 'Falling back to role simulator');
+        console.error('Gemini fallback call failed:', geminiErr.message);
       }
     }
 
-    // Intelligent Fallback Generator if API key is not supplied or call failed
+    // 3. Fallback Simulator if neither live API returned content
     if (!content) {
       content = generateRoleOutput(t.agent_role, t.title, t.agent_name);
     }
@@ -116,7 +185,7 @@ module.exports = async function handler(req, res) {
       INSERT INTO task_results (task_id, agent_id, prompt_sent, result_content, tokens_used, execution_cost, ai_model_used)
       VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING result_id
-    `, [t.task_id, t.assigned_agent_id, `Task: ${t.title}`, content, tokens, cost, model]);
+    `, [t.task_id, t.assigned_agent_id, `Task: ${t.title}`, content, tokens, cost, providerUsed !== 'Simulator' ? providerUsed : model]);
 
     // Update budget and task status
     await query(`UPDATE agents SET used_budget = used_budget + $1 WHERE agent_id = $2`, [cost, t.assigned_agent_id]);
@@ -125,7 +194,7 @@ module.exports = async function handler(req, res) {
     await query(`
       INSERT INTO agent_activity (agent_id, task_id, action, status, details, cost)
       VALUES ($1, $2, 'Task Executed', 'Success', $3, $4)
-    `, [t.assigned_agent_id, t.task_id, `${t.agent_name} completed task (${tokens} compute units${isLiveApi ? ' via live Gemini' : ''})`, cost]);
+    `, [t.assigned_agent_id, t.task_id, `${t.agent_name} completed task (${tokens} compute units${isLiveApi ? ' via ' + providerUsed : ''})`, cost]);
 
     if (format === 'xml') {
       res.setHeader('Content-Type', 'application/xml;charset=UTF-8');

@@ -82,23 +82,44 @@ public class AIService {
     /**
      * Executes the assigned AI Agent on the given task.
      */
+    /**
+     * Executes the assigned AI Agent on the given task.
+     */
     public AIResponse executeTask(Agent agent, Task task) throws Exception {
         String prompt = buildPrompt(agent, task);
-        String apiKey = getGeminiApiKey();
+        String groqKey = getGroqApiKey();
+        String geminiKey = getGeminiApiKey();
+
         String model = (agent.getAiModel() != null && !agent.getAiModel().isEmpty()) 
-                ? agent.getAiModel() : "gemini-1.5-flash";
+                ? agent.getAiModel() : "openai/gpt-oss-120b";
+        if (model.contains("gemini") && groqKey != null) {
+            model = "openai/gpt-oss-120b";
+        }
 
         BigDecimal costPer1k = getCostPer1kTokens();
 
-        if (apiKey != null && !apiKey.trim().isEmpty() && !apiKey.equalsIgnoreCase("YOUR_GEMINI_API_KEY")) {
+        // 1. Primary: Groq API Execution
+        if (groqKey != null && !groqKey.trim().isEmpty() && !groqKey.contains("YOUR_GROQ")) {
             try {
-                return callGeminiApi(prompt, apiKey, model, costPer1k);
+                String groqModel = (model.contains("gpt-oss") || model.contains("qwen") || model.contains("allam")) 
+                        ? model : "openai/gpt-oss-120b";
+                return callGroqApi(agent, task, groqKey, groqModel, costPer1k);
+            } catch (Exception e) {
+                System.err.println("Groq API call failed, falling back to secondary options: " + e.getMessage());
+            }
+        }
+
+        // 2. Secondary: Google Gemini API Execution
+        if (geminiKey != null && !geminiKey.trim().isEmpty() && !geminiKey.equalsIgnoreCase("YOUR_GEMINI_API_KEY")) {
+            try {
+                String geminiModel = model.contains("gemini") ? model : "gemini-1.5-flash";
+                return callGeminiApi(prompt, geminiKey, geminiModel, costPer1k);
             } catch (Exception e) {
                 System.err.println("Gemini API call failed, switching to role-based fallback engine: " + e.getMessage());
             }
         }
 
-        // Resilient Fallback Simulator (Role-specific generator)
+        // 3. Resilient Fallback Simulator (Role-specific generator)
         return generateRoleSpecificOutput(agent, task, prompt, model, costPer1k);
     }
 
@@ -111,7 +132,7 @@ public class AIService {
         if (agent.getSystemPrompt() != null && !agent.getSystemPrompt().trim().isEmpty()) {
             sb.append(agent.getSystemPrompt().trim()).append("\n\n");
         } else {
-            sb.append("You are ").append(agent.getName()).append(", an AI agent with the role of ")
+            sb.append("You are ").append(agent.getName()).append(", an expert AI agent with the role of ")
               .append(agent.getRole()).append(".\n\n");
         }
 
@@ -127,10 +148,87 @@ public class AIService {
         sb.append("Title: ").append(task.getTitle()).append("\n");
         sb.append("Priority: ").append(task.getPriority()).append("\n");
         sb.append("Description: ").append(task.getDescription()).append("\n\n");
-        sb.append("Please produce a complete, professional, production-ready solution suitable for this task. " +
-                  "Format your response clearly with Markdown headings, bullet points, and code blocks if applicable.");
+        sb.append("INSTRUCTIONS FOR DELIVERABLE:\n");
+        sb.append("1. Provide a direct, complete, production-ready solution tailored specifically to the requirements.\n");
+        sb.append("2. If this task asks to create or design an HTML page, website, or user interface, you MUST write the complete, functional, modern, self-contained HTML document with CSS and JavaScript inside a ```html ... ``` code block so the platform can render a live interactive preview directly to the user.\n");
+        sb.append("3. If this task asks for code, write clean, fully implemented, commented code in appropriate markdown blocks.\n");
+        sb.append("4. Format your response cleanly with Markdown headings and bullet points.");
 
         return sb.toString();
+    }
+
+    /**
+     * Call Groq REST API (OpenAI-compatible chat completion).
+     */
+    private AIResponse callGroqApi(Agent agent, Task task, String apiKey, String model, BigDecimal costPer1k) throws Exception {
+        String endpoint = "https://api.groq.com/openai/v1/chat/completions";
+
+        String systemPrompt = (agent.getSystemPrompt() != null && !agent.getSystemPrompt().trim().isEmpty())
+                ? agent.getSystemPrompt().trim()
+                : "You are " + agent.getName() + ", an expert AI agent with the role of " + agent.getRole() + ".";
+
+        StringBuilder userContent = new StringBuilder();
+        userContent.append("Project: ").append(task.getProjectName() != null ? task.getProjectName() : "").append("\n");
+        userContent.append("Project Goal: ").append(task.getProjectGoal() != null ? task.getProjectGoal() : "").append("\n\n");
+        userContent.append("Task: ").append(task.getTitle()).append("\n");
+        userContent.append("Priority: ").append(task.getPriority() != null ? task.getPriority() : "MEDIUM").append("\n");
+        userContent.append("Details: ").append(task.getDescription() != null ? task.getDescription() : task.getTitle()).append("\n\n");
+        userContent.append("DELIVERABLE REQUIREMENTS:\n");
+        userContent.append("- Provide a complete, production-ready deliverable.\n");
+        userContent.append("- If asked for an HTML page or UI, generate complete, functional, self-contained HTML inside ```html ... ``` codeblocks.\n");
+        userContent.append("- Do NOT use placeholders, incomplete snippets, or truncation.");
+
+        JsonObject sysMsg = new JsonObject();
+        sysMsg.addProperty("role", "system");
+        sysMsg.addProperty("content", systemPrompt);
+
+        JsonObject userMsg = new JsonObject();
+        userMsg.addProperty("role", "user");
+        userMsg.addProperty("content", userContent.toString());
+
+        JsonArray messages = new JsonArray();
+        messages.add(sysMsg);
+        messages.add(userMsg);
+
+        JsonObject body = new JsonObject();
+        body.addProperty("model", model);
+        body.add("messages", messages);
+        body.addProperty("temperature", 0.6);
+        body.addProperty("max_tokens", 4096);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(endpoint))
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + apiKey.trim())
+                .timeout(Duration.ofSeconds(30))
+                .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new RuntimeException("Groq API HTTP Error " + response.statusCode() + ": " + response.body());
+        }
+
+        JsonObject jsonResp = JsonParser.parseString(response.body()).getAsJsonObject();
+        String generatedText = jsonResp.getAsJsonArray("choices")
+                .get(0).getAsJsonObject()
+                .getAsJsonObject("message")
+                .get("content").getAsString();
+
+        int totalTokens = 0;
+        try {
+            if (jsonResp.has("usage")) {
+                totalTokens = jsonResp.getAsJsonObject("usage").get("total_tokens").getAsInt();
+            }
+        } catch (Exception ignored) {
+        }
+        if (totalTokens <= 0) {
+            totalTokens = (userContent.length() + generatedText.length()) / 4;
+        }
+
+        BigDecimal cost = calculateCost(totalTokens, costPer1k);
+        return new AIResponse(generatedText, totalTokens, cost, "Groq (" + model + ")", userContent.toString(), true);
     }
 
     /**
@@ -197,7 +295,7 @@ public class AIService {
 
         BigDecimal cost = calculateCost(totalTokens, costPer1k);
 
-        return new AIResponse(generatedText, totalTokens, cost, model, prompt, true);
+        return new AIResponse(generatedText, totalTokens, cost, "Gemini (" + model + ")", prompt, true);
     }
 
     /**
@@ -406,6 +504,36 @@ public class AIService {
         } catch (Exception e) {
             return new BigDecimal("0.05");
         }
+    }
+
+    public String getGroqApiKey() {
+        // Priority 1: Database setting
+        String key = settingDAO.getSetting("GROQ_API_KEY", null);
+        if (key != null && !key.trim().isEmpty()) {
+            return key.trim();
+        }
+        // Priority 2: System property / Environment variable
+        String envKey = System.getenv("GROQ_API_KEY");
+        if (envKey != null && !envKey.trim().isEmpty()) {
+            return envKey.trim();
+        }
+        String propKey = System.getProperty("GROQ_API_KEY");
+        if (propKey != null && !propKey.trim().isEmpty()) {
+            return propKey.trim();
+        }
+        // Priority 3: db.properties
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream("db.properties")) {
+            if (is != null) {
+                Properties props = new Properties();
+                props.load(is);
+                String pKey = props.getProperty("groq.api.key");
+                if (pKey != null && !pKey.trim().isEmpty()) {
+                    return pKey.trim();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
     }
 
     public String getGeminiApiKey() {

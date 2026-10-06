@@ -21,6 +21,14 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ success: true, message: 'All agent budgets reset to ₹0.00' });
       }
 
+      if (req.body && req.body.groqApiKey !== undefined) {
+        await query(`
+          INSERT INTO system_settings (setting_key, setting_value)
+          VALUES ('GROQ_API_KEY', $1)
+          ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value
+        `, [req.body.groqApiKey.trim()]);
+      }
+
       if (geminiApiKey !== undefined) {
         await query(`
           INSERT INTO system_settings (setting_key, setting_value)

@@ -63,11 +63,15 @@ public class SettingsServlet extends HttpServlet {
         String action = request.getParameter("action");
 
         if ("save_settings".equalsIgnoreCase(action)) {
+            String groqApiKey = request.getParameter("groqApiKey");
             String geminiApiKey = request.getParameter("geminiApiKey");
             String costPer1k = request.getParameter("costPer1k");
             String orgName = request.getParameter("orgName");
             String theme = request.getParameter("theme");
 
+            if (groqApiKey != null) {
+                settingDAO.updateSetting("GROQ_API_KEY", groqApiKey.trim());
+            }
             if (geminiApiKey != null) {
                 settingDAO.updateSetting("GEMINI_API_KEY", geminiApiKey.trim());
             }

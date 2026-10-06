@@ -41,20 +41,33 @@
                     <div class="mb-4 pb-3 border-bottom">
                         <h6 class="fw-bold mb-2"><i class="bi bi-cpu-fill text-primary me-2"></i>AI Intelligence Connection</h6>
                         <p class="text-muted small mb-3">
-                            Connect your AI access key for enhanced generative capabilities. If left blank, the built-in intelligent engine executes tasks with pre-configured models.
+                            Connect your AI access keys for enhanced generative capabilities. If left blank, the built-in intelligent engine executes tasks with pre-configured models.
                         </p>
 
                         <div class="mb-3">
-                            <label class="form-label" for="geminiApiKey">AI Access Key</label>
+                            <label class="form-label" for="groqApiKey">Primary AI Access Key (Groq / Fast Engine)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lightning-charge-fill text-warning"></i></span>
+                                <input type="password" class="form-control" id="groqApiKey" name="groqApiKey" 
+                                       placeholder="Enter Groq access key (e.g. gsk_...)" value="${settings['GROQ_API_KEY']}">
+                                <button class="btn btn-outline-secondary" type="button" onclick="const p = document.getElementById('groqApiKey'); p.type = (p.type === 'password' ? 'text' : 'password');">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted" style="font-size: 0.72rem;">Primary ultra-fast engine powering agent solutions, web pages, and deliverables.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="geminiApiKey">Secondary AI Access Key (Google Gemini - Optional)</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
                                 <input type="password" class="form-control" id="geminiApiKey" name="geminiApiKey" 
-                                       placeholder="Enter access key..." value="${settings['GEMINI_API_KEY']}">
+                                       placeholder="Enter secondary access key (optional)" value="${settings['GEMINI_API_KEY']}">
                                 <button class="btn btn-outline-secondary" type="button" onclick="const p = document.getElementById('geminiApiKey'); p.type = (p.type === 'password' ? 'text' : 'password');">
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>
-                            <small class="text-muted" style="font-size: 0.72rem;">Stored securely in your workspace configuration.</small>
+                            <small class="text-muted" style="font-size: 0.72rem;">Secondary engine used automatically if primary engine is unavailable.</small>
                         </div>
                     </div>
 

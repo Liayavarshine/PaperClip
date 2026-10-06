@@ -81,15 +81,27 @@
                         </p>
 
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold" for="geminiApiKey">AI Access Key</label>
+                            <label class="form-label small fw-semibold" for="groqApiKey">Primary AI Access Key (Groq / Fast Engine)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lightning-charge-fill text-warning"></i></span>
+                                <input type="password" class="form-control font-monospace" id="groqApiKey" placeholder="Enter Groq access key (e.g. gsk_...)">
+                                <button class="btn btn-outline-secondary" type="button" onclick="const p = document.getElementById('groqApiKey'); p.type = (p.type === 'password' ? 'text' : 'password');">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted" style="font-size: 0.72rem;">Primary ultra-fast engine powering agent solutions, web pages, and deliverables.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="geminiApiKey">Secondary AI Access Key (Google Gemini - Optional)</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
-                                <input type="password" class="form-control font-monospace" id="geminiApiKey" placeholder="Enter access key (optional)">
+                                <input type="password" class="form-control font-monospace" id="geminiApiKey" placeholder="Enter secondary access key (optional)">
                                 <button class="btn btn-outline-secondary" type="button" onclick="const p = document.getElementById('geminiApiKey'); p.type = (p.type === 'password' ? 'text' : 'password');">
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>
-                            <small class="text-muted" style="font-size: 0.72rem;">Stored securely in your workspace configuration.</small>
+                            <small class="text-muted" style="font-size: 0.72rem;">Secondary engine used automatically if primary engine is unavailable.</small>
                         </div>
                     </div>
 
@@ -194,6 +206,7 @@ async function loadSettings() {
         const data = await fetchJsonSafe('/api/settings');
         const s = data.settings || {};
 
+        if (s['GROQ_API_KEY']) document.getElementById('groqApiKey').value = s['GROQ_API_KEY'];
         if (s['GEMINI_API_KEY']) document.getElementById('geminiApiKey').value = s['GEMINI_API_KEY'];
         if (s['COST_PER_1K_TOKENS']) document.getElementById('costPer1k').value = s['COST_PER_1K_TOKENS'];
         if (s['ORGANIZATION_NAME']) document.getElementById('orgName').value = s['ORGANIZATION_NAME'];
@@ -210,6 +223,7 @@ async function saveSettings(e) {
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
 
     const payload = {
+        groqApiKey: document.getElementById('groqApiKey').value,
         geminiApiKey: document.getElementById('geminiApiKey').value,
         costPer1k: document.getElementById('costPer1k').value,
         orgName: document.getElementById('orgName').value
