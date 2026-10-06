@@ -2,10 +2,28 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="refresh" content="0; url=/dashboard.html">
-    <title>Redirecting to Dashboard...</title>
+    <title>PaperClip AI Orchestrator</title>
+    <script>
+        // If user is already logged in, go to dashboard; otherwise go to login
+        function getCookie(name) {
+            const nameEQ = name + "=";
+            const ca = document.cookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+                if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length, c.length));
+            }
+            return null;
+        }
+
+        if (getCookie('auth_session') || getCookie('user_name')) {
+            window.location.replace('/dashboard.html');
+        } else {
+            window.location.replace('/login.html');
+        }
+    </script>
 </head>
 <body>
-    <p>Redirecting to <a href="/dashboard.html">Dashboard</a>...</p>
+    <p>Redirecting to <a href="/login.html">Sign In</a>...</p>
 </body>
 </html>

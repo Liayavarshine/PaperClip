@@ -113,7 +113,7 @@ const server = http.createServer(async (req, res) => {
 
   // 2. Static File Handling (/public/*)
   if (pathname === '/' || pathname === '') {
-    pathname = '/dashboard.html';
+    pathname = '/login.html';
   }
 
   let filePath = path.join(PUBLIC_DIR, pathname);
