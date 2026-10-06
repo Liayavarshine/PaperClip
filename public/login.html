@@ -51,7 +51,7 @@
                         <div class="input-group">
                             <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-person"></i></span>
                             <input type="text" class="form-control border-start-0" id="username" name="username" 
-                                   placeholder="Enter your username" required autofocus>
+                                   placeholder="Enter your username" required autofocus autocomplete="off" value="">
                         </div>
                     </div>
 
@@ -100,7 +100,7 @@
                         <div class="input-group">
                             <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-card-heading"></i></span>
                             <input type="text" class="form-control border-start-0" id="regFullName" name="fullName" 
-                                   placeholder="e.g. ddmin" required>
+                                   placeholder="e.g. Jane Doe" required>
                         </div>
                     </div>
 
@@ -109,7 +109,7 @@
                         <div class="input-group">
                             <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-person-at"></i></span>
                             <input type="text" class="form-control border-start-0" id="regUsername" name="username" 
-                                   placeholder="e.g. admin" required pattern="[a-zA-Z0-9_.-]{3,30}"
+                                   placeholder="e.g. janedoe" required pattern="[a-zA-Z0-9_.-]{3,30}"
                                    title="3-30 letters, numbers, hyphens, or underscores">
                         </div>
                         <small class="text-muted" style="font-size: 0.7rem;">Used to log into your account.</small>
@@ -120,7 +120,7 @@
                         <div class="input-group">
                             <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-envelope"></i></span>
                             <input type="email" class="form-control border-start-0" id="regEmail" name="email" 
-                                   placeholder="e.g. admin@example.com" required>
+                                   placeholder="e.g. user@example.com" required>
                         </div>
                     </div>
 
@@ -169,10 +169,13 @@
 <script src="/assets/js/app.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Remembered username
+    // 1. Remembered username (ignore 'admin' if stored from older demo builds)
     const savedUser = getCookie('remember_username');
-    if (savedUser) {
+    if (savedUser && savedUser.toLowerCase() !== 'admin') {
         document.getElementById('username').value = savedUser;
+    } else if (savedUser && savedUser.toLowerCase() === 'admin') {
+        document.cookie = 'remember_username=; Path=/; Max-Age=0;';
+        document.getElementById('username').value = '';
     }
 
     // 2. Check URL query params for tab activation

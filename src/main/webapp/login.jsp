@@ -78,8 +78,8 @@
                         <div class="input-group">
                             <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-person"></i></span>
                             <input type="text" class="form-control border-start-0" id="username" name="username" 
-                                   placeholder="Enter username" required autofocus 
-                                   value="${not empty rememberedUsername ? rememberedUsername : ''}">
+                                   placeholder="Enter username" required autofocus autocomplete="off"
+                                   value="${not empty rememberedUsername and rememberedUsername ne 'admin' ? rememberedUsername : ''}">
                         </div>
                     </div>
 
