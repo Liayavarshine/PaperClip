@@ -5,7 +5,7 @@
     { "source": "/api/ajax/run-agent", "destination": "/api/run-agent" },
     { "source": "/api/register", "destination": "/api/login?action=register" },
     { "source": "/api/logout", "destination": "/api/login?action=logout" },
-    { "source": "/", "destination": "/public/index.html" },
+    { "source": "/", "destination": "/public/login.html" },
     { "source": "/assets/:path*", "destination": "/public/assets/:path*" },
     { "source": "/:page.html", "destination": "/public/:page.html" },
     { "source": "/dashboard", "destination": "/public/dashboard.html" },
