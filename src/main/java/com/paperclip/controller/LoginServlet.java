@@ -75,7 +75,7 @@ public class LoginServlet extends HttpServlet {
 
             response.sendRedirect(request.getContextPath() + "/dashboard");
         } else {
-            request.setAttribute("errorMessage", "Invalid username or password. (Demo: admin / admin123)");
+            request.setAttribute("errorMessage", "Invalid username or password. Please try again.");
             request.setAttribute("rememberedUsername", username);
             request.getRequestDispatcher("/login.jsp").forward(request, response);
         }

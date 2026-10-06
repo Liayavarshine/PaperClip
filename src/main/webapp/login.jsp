@@ -79,19 +79,16 @@
                             <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-person"></i></span>
                             <input type="text" class="form-control border-start-0" id="username" name="username" 
                                    placeholder="Enter username" required autofocus 
-                                   value="${not empty rememberedUsername ? rememberedUsername : 'admin'}">
+                                   value="${not empty rememberedUsername ? rememberedUsername : ''}">
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <label class="form-label small fw-semibold" for="password">Password</label>
-                            <small class="text-muted" style="font-size: 0.72rem;">Admin: admin123</small>
-                        </div>
+                        <label class="form-label small fw-semibold" for="password">Password</label>
                         <div class="input-group">
                             <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-key"></i></span>
                             <input type="password" class="form-control border-start-0" id="password" name="password" 
-                                   placeholder="Enter password" required value="admin123">
+                                   placeholder="Enter password" required>
                             <button class="btn btn-outline-secondary" type="button" onclick="togglePass('password', this)">
                                 <i class="bi bi-eye"></i>
                             </button>
@@ -189,11 +186,6 @@
                     </button>
                 </div>
             </div>
-        </div>
-
-        <div class="mt-4 pt-3 border-top text-center text-muted small">
-            <div><i class="bi bi-person-badge-fill me-1 text-primary"></i> <strong>Built-in Administrator Access</strong></div>
-            <div class="mt-1" style="font-size: 0.74rem;">Demo Credentials: <code>admin</code> / <code>admin123</code></div>
         </div>
     </div>
 
