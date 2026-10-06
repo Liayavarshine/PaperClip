@@ -1,6 +1,8 @@
-const { query } = require('./db');
+const { query, getAuthUser } = require('./db');
 
 module.exports = async function handler(req, res) {
+  const auth = getAuthUser(req);
+
   try {
     // 1. Agent metrics
     const agentStats = await query(`
@@ -12,8 +14,13 @@ module.exports = async function handler(req, res) {
       FROM agents
     `);
 
-    // 2. Project counts
-    const projStats = await query(`SELECT COUNT(*)::int AS total_projects FROM projects`);
+    // 2. Project counts (Total & User personal)
+    const projStats = await query(`
+      SELECT 
+        COUNT(*)::int AS total_projects,
+        SUM(CASE WHEN user_id = $1 THEN 1 ELSE 0 END)::int AS my_projects
+      FROM projects
+    `, [auth.userId || 0]);
 
     // 3. Task status counts
     const taskStats = await query(`
@@ -25,16 +32,18 @@ module.exports = async function handler(req, res) {
       FROM tasks
     `);
 
-    // 4. Projects with progress
+    // 4. Projects with progress and owner info
     const projects = await query(`
       SELECT 
-        p.project_id, p.name, p.goal, p.description, p.status, p.start_date, p.target_date,
+        p.project_id, p.name, p.goal, p.description, p.status, p.start_date, p.target_date, p.user_id,
+        COALESCE(u.full_name, 'System Administrator') AS owner_name,
         COUNT(t.task_id)::int AS total_tasks,
         SUM(CASE WHEN t.status = 'COMPLETED' THEN 1 ELSE 0 END)::int AS completed_tasks,
         SUM(CASE WHEN t.status = 'AWAITING_APPROVAL' THEN 1 ELSE 0 END)::int AS awaiting_tasks
       FROM projects p
+      LEFT JOIN users u ON p.user_id = u.user_id
       LEFT JOIN tasks t ON p.project_id = t.project_id
-      GROUP BY p.project_id
+      GROUP BY p.project_id, u.full_name
       ORDER BY p.project_id DESC
     `);
 
@@ -79,8 +88,15 @@ module.exports = async function handler(req, res) {
       },
       projects: projects.rows.map(p => ({
         ...p,
+        isOwner: auth.userId ? p.user_id === auth.userId : false,
         progressPercentage: p.total_tasks > 0 ? Math.round((p.completed_tasks / p.total_tasks) * 100) : 0
       })),
+      currentUser: {
+        userId: auth.userId,
+        userName: auth.userName,
+        userRole: auth.userRole,
+        isAdmin: auth.isAdmin
+      },
       topAgents: agents.rows.map(a => ({
         ...a,
         budgetUsagePercentage: a.monthly_budget > 0 ? Math.min(100, Math.round((a.used_budget / a.monthly_budget) * 100)) : 0,

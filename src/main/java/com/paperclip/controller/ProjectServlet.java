@@ -60,8 +60,16 @@ public class ProjectServlet extends HttpServlet {
 
     private void listProjects(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        List<Project> projects = projectDAO.findAllProjects();
+        Integer sessionUserId = (Integer) request.getSession().getAttribute("userId");
+        String scope = request.getParameter("scope");
+        List<Project> projects;
+        if ("my".equalsIgnoreCase(scope) && sessionUserId != null) {
+            projects = projectDAO.findProjectsByUserId(sessionUserId);
+        } else {
+            projects = projectDAO.findAllProjects();
+        }
         request.setAttribute("projects", projects);
+        request.setAttribute("currentScope", (scope != null ? scope : "all"));
         request.getRequestDispatcher("/WEB-INF/views/projects.jsp").forward(request, response);
     }
 
@@ -154,6 +162,11 @@ public class ProjectServlet extends HttpServlet {
                 project.setTargetDate(Date.valueOf(targetDateStr.trim()));
             } catch (Exception ignored) {
             }
+        }
+
+        Integer sessionUserId = (Integer) request.getSession().getAttribute("userId");
+        if (!isEdit && sessionUserId != null) {
+            project.setUserId(sessionUserId);
         }
 
         boolean success;

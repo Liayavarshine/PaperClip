@@ -57,6 +57,7 @@ CREATE TABLE projects (
     status VARCHAR(20) NOT NULL DEFAULT 'IN_PROGRESS' CHECK (status IN ('PLANNING', 'IN_PROGRESS', 'COMPLETED', 'ON_HOLD')),
     start_date DATE NULL,
     target_date DATE NULL,
+    user_id INT NULL REFERENCES users(user_id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -69,6 +70,7 @@ CREATE TABLE tasks (
     description TEXT NOT NULL,
     project_id INT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
     assigned_agent_id INT NULL REFERENCES agents(agent_id) ON DELETE SET NULL,
+    user_id INT NULL REFERENCES users(user_id) ON DELETE SET NULL,
     priority VARCHAR(20) NOT NULL DEFAULT 'MEDIUM' CHECK (priority IN ('LOW', 'MEDIUM', 'HIGH', 'URGENT')),
     status VARCHAR(30) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'ASSIGNED', 'IN_PROGRESS', 'AWAITING_APPROVAL', 'COMPLETED', 'REJECTED')),
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,

@@ -1,25 +1,34 @@
-const { query } = require('./db');
+const { query, getAuthUser } = require('./db');
 
 module.exports = async function handler(req, res) {
   const method = req.method;
+  const auth = getAuthUser(req);
 
   try {
     if (method === 'GET') {
-      const { projectId, status, agentId } = req.query || {};
+      const { projectId, status, agentId, scope } = req.query || {};
 
       let sql = `
         SELECT 
           t.task_id, t.title, t.description, t.project_id, t.assigned_agent_id, t.priority, t.status, 
-          t.created_at, t.completed_at, p.name AS project_name, p.goal AS project_goal,
+          t.created_at, t.completed_at, t.user_id,
+          p.name AS project_name, p.goal AS project_goal, p.user_id AS project_owner_id,
           a.name AS agent_name, a.role AS agent_role, a.avatar_color AS agent_avatar_color,
           a.monthly_budget::float AS agent_monthly_budget, a.used_budget::float AS agent_used_budget,
+          COALESCE(u.full_name, 'System') AS creator_name,
           (SELECT r.result_id FROM task_results r WHERE r.task_id = t.task_id ORDER BY r.result_id DESC LIMIT 1) AS latest_result_id
         FROM tasks t
         JOIN projects p ON t.project_id = p.project_id
         LEFT JOIN agents a ON t.assigned_agent_id = a.agent_id
+        LEFT JOIN users u ON t.user_id = u.user_id
         WHERE 1=1
       `;
       const params = [];
+
+      if (scope === 'my' && auth.userId) {
+        params.push(auth.userId);
+        sql += ` AND (t.user_id = $${params.length} OR p.user_id = $${params.length})`;
+      }
 
       if (projectId) {
         params.push(parseInt(projectId));
@@ -68,17 +77,18 @@ module.exports = async function handler(req, res) {
 
       const agentIdVal = assignedAgentId && parseInt(assignedAgentId) > 0 ? parseInt(assignedAgentId) : null;
       const taskStatus = status || (agentIdVal ? 'ASSIGNED' : 'PENDING');
+      const creatorId = auth.userId || (req.body && req.body.userId ? parseInt(req.body.userId) : null);
 
       const ins = await query(`
-        INSERT INTO tasks (title, description, project_id, assigned_agent_id, priority, status)
-        VALUES ($1, $2, $3, $4, $5, $6)
+        INSERT INTO tasks (title, description, project_id, assigned_agent_id, priority, status, user_id)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
         RETURNING task_id
-      `, [title.trim(), description || '', parseInt(projectId), agentIdVal, priority || 'MEDIUM', taskStatus]);
+      `, [title.trim(), description || '', parseInt(projectId), agentIdVal, priority || 'MEDIUM', taskStatus, creatorId]);
 
       await query(`
         INSERT INTO agent_activity (agent_id, task_id, action, status, details, cost)
         VALUES ($1, $2, 'Task Created', 'Success', $3, 0)
-      `, [agentIdVal, ins.rows[0].task_id, `Task '${title}' created`]);
+      `, [agentIdVal, ins.rows[0].task_id, `Task '${title}' created by ${auth.userName || 'User'}`]);
 
       return res.status(201).json({ success: true, taskId: ins.rows[0].task_id });
     }

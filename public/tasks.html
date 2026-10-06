@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function loadFilterOptions() {
     try {
-        const [pData, aData] = await Promise.all([fetchJsonSafe('/api/projects'), fetchJsonSafe('/api/agents')]);
+        const [pData, aData] = await Promise.all([fetchJsonSafe('/api/projects?scope=all'), fetchJsonSafe('/api/agents')]);
 
         globalProjects = pData.projects || [];
         globalAgents = aData.agents || [];
@@ -265,7 +265,10 @@ async function loadFilterOptions() {
         // Project filter & modal dropdown
         const fP = document.getElementById('filterProject');
         const mP = document.getElementById('taskProject');
-        const pOpts = globalProjects.map(p => `<option value="${p.project_id}">${p.name}</option>`).join('');
+        const pOpts = globalProjects.map(p => {
+            const ownerBadge = p.isOwner ? ' ★ (Yours)' : (p.owner_name ? ` (${p.owner_name})` : '');
+            return `<option value="${p.project_id}">${p.name}${ownerBadge}</option>`;
+        }).join('');
         fP.innerHTML = '<option value="">-- All Projects --</option>' + pOpts;
         mP.innerHTML = pOpts;
 

@@ -105,9 +105,54 @@ async function query(text, params) {
   }
 }
 
+function getAuthUser(req) {
+  let userId = null;
+  let userRole = null;
+  let userName = null;
+
+  if (req.headers && req.headers['x-user-id']) {
+    const parsed = parseInt(req.headers['x-user-id']);
+    if (!isNaN(parsed)) userId = parsed;
+  }
+
+  if (!userId && req.query && req.query.userId) {
+    const parsed = parseInt(req.query.userId);
+    if (!isNaN(parsed)) userId = parsed;
+  }
+  if (!userId && req.body && req.body.userId) {
+    const parsed = parseInt(req.body.userId);
+    if (!isNaN(parsed)) userId = parsed;
+  }
+
+  const cookieHeader = req.headers && (req.headers.cookie || req.headers.Cookie);
+  if (cookieHeader) {
+    const parts = cookieHeader.split(';').map(c => c.trim());
+    for (const p of parts) {
+      if (!userId && (p.startsWith('auth_session=') || p.startsWith('user_id='))) {
+        const val = parseInt(p.split('=')[1]);
+        if (!isNaN(val)) userId = val;
+      }
+      if (!userRole && p.startsWith('user_role=')) {
+        userRole = decodeURIComponent(p.split('=')[1] || '');
+      }
+      if (!userName && p.startsWith('user_name=')) {
+        userName = decodeURIComponent(p.split('=')[1] || '');
+      }
+    }
+  }
+
+  return {
+    userId: isNaN(userId) ? null : userId,
+    userRole: userRole || 'USER',
+    userName: userName || 'User',
+    isAdmin: (userRole || '').toUpperCase() === 'ADMIN'
+  };
+}
+
 module.exports = {
   query,
   getDbPool,
   getSupabase,
-  supabase: getSupabase()
+  supabase: getSupabase(),
+  getAuthUser
 };

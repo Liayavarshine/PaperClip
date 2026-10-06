@@ -18,6 +18,8 @@ public class Project implements Serializable {
     private Date startDate;
     private Date targetDate;
     private Timestamp createdAt;
+    private Integer userId;
+    private String ownerName;
 
     // Transient attributes for UI presentation
     private int totalTasks;
@@ -27,6 +29,22 @@ public class Project implements Serializable {
 
     public Project() {
         this.status = "IN_PROGRESS";
+    }
+
+    public Integer getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Integer userId) {
+        this.userId = userId;
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
     }
 
     public int getProjectId() {
