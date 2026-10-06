@@ -33,10 +33,11 @@ public class AuthFilter implements Filter {
 
         String path = request.getRequestURI().substring(request.getContextPath().length());
 
-        // Allow static assets, API endpoints, login, and logout
+        // Allow static assets, API endpoints, login, register, and logout
         if (path.startsWith("/assets/") || 
             path.startsWith("/api/") ||
             path.equals("/login") || 
+            path.equals("/register") || 
             path.equals("/logout") || 
             path.equals("/index.jsp") || 
             path.equals("/favicon.ico")) {

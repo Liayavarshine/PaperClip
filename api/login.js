@@ -35,7 +35,8 @@ module.exports = async function handler(req, res) {
 
     const cookies = [
       `auth_session=${user.user_id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`,
-      `user_name=${encodeURIComponent(user.full_name)}; Path=/; SameSite=Lax; Max-Age=86400`
+      `user_name=${encodeURIComponent(user.full_name)}; Path=/; SameSite=Lax; Max-Age=86400`,
+      `user_role=${encodeURIComponent(user.role || 'USER')}; Path=/; SameSite=Lax; Max-Age=86400`
     ];
 
     if (rememberMe) {

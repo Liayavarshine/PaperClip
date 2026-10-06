@@ -18,7 +18,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // 3. Render Markdown content on result containers
     renderMarkdownElements();
 
-    // 4. Auto-hide alerts after 5 seconds
+    // 4. Personalize sidebar user profile dynamically from session
+    updateUserProfileUI();
+
+    // 5. Auto-hide alerts after 5 seconds
     const alerts = document.querySelectorAll('.alert-dismissible');
     alerts.forEach(function (alert) {
         setTimeout(function () {
@@ -29,6 +32,44 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 6000);
     });
 });
+
+/**
+ * Updates sidebar / navbar user display from session cookies
+ */
+function updateUserProfileUI() {
+    const userName = getCookie('user_name');
+    const userRole = getCookie('user_role') || 'Workspace Member';
+
+    if (userName) {
+        const decodedName = decodeURIComponent(userName);
+        const firstLetter = decodedName.trim().charAt(0).toUpperCase() || 'U';
+
+        // Update sidebar user cards if present
+        const userCard = document.querySelector('.sidebar-user-card');
+        if (userCard) {
+            const avatarCircle = userCard.querySelector('.rounded-circle');
+            if (avatarCircle) avatarCircle.textContent = firstLetter;
+
+            const nameEl = userCard.querySelector('.small.fw-semibold');
+            if (nameEl) nameEl.textContent = decodedName;
+
+            const roleEl = userCard.querySelector('.text-muted[style*="0.7rem"], .text-muted[style*="font-size: 0.7rem"]');
+            if (roleEl) roleEl.textContent = userRole.toUpperCase() === 'ADMIN' ? 'Workspace Admin' : 'Active Member';
+        }
+
+        // Attach logout handler to logout links
+        const logoutLinks = document.querySelectorAll('a[href="/login.html"][title*="Sign Out"], a[href="/login.html"][title*="Log Out"]');
+        logoutLinks.forEach(link => {
+            link.addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    await fetch('/api/logout', { method: 'POST' });
+                } catch (ignored) {}
+                window.location.href = '/login.html?msg=logged_out';
+            });
+        });
+    }
+}
 
 /**
  * Theme initialization and cookie sync

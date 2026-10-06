@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Paperclip AI Agent Orchestrator</title>
+    <title>Sign In &amp; Register | Paperclip AI Agent Orchestrator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -13,7 +13,8 @@
 </head>
 <body class="d-flex align-items-center justify-content-center min-vh-100 py-4">
 
-<div class="container" style="max-width: 440px;">
+<div class="container" style="max-width: 480px;">
+    <!-- Logo & Header -->
     <div class="text-center mb-4">
         <div class="brand-icon-box mx-auto mb-3" style="width: 54px; height: 54px; font-size: 1.75rem;">
             <i class="bi bi-cpu-fill"></i>
@@ -22,58 +23,153 @@
         <p class="text-muted small mt-1">Virtual Agent Organization &amp; Task Orchestration</p>
     </div>
 
+    <!-- Main Card -->
     <div class="card-surface p-4 shadow-lg border">
-        <h5 class="fw-bold mb-3 text-center">Administrator Sign In</h5>
-
-        <div id="loginAlert" class="alert alert-danger py-2 small d-none" role="alert"></div>
-
-        <form id="loginForm" onsubmit="handleLogin(event)">
-            <div class="mb-3">
-                <label class="form-label" for="username">Username</label>
-                <div class="input-group">
-                    <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-person"></i></span>
-                    <input type="text" class="form-control border-start-0" id="username" name="username" 
-                           placeholder="Enter username" required autofocus value="admin">
-                </div>
-            </div>
-
-            <div class="mb-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <label class="form-label" for="password">Password</label>
-                    <small class="text-muted" style="font-size: 0.75rem;">Default: admin123</small>
-                </div>
-                <div class="input-group">
-                    <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-key"></i></span>
-                    <input type="password" class="form-control border-start-0" id="password" name="password" 
-                           placeholder="Enter password" required value="admin123">
-                </div>
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="rememberMe" checked>
-                    <label class="form-check-label small" for="rememberMe">
-                        Remember username
-                    </label>
-                </div>
-                <button type="button" class="btn btn-link btn-sm text-decoration-none text-muted p-0" id="themeToggleBtn">
-                    <i id="themeIcon" class="bi bi-sun-fill text-warning"></i> Theme
+        <!-- Tab Selector: Sign In vs Create Account -->
+        <ul class="nav nav-pills nav-fill mb-4 p-1 rounded-3 bg-body-tertiary" id="authTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active py-2 fw-semibold small" id="loginTabBtn" data-bs-toggle="pill" data-bs-target="#loginPane" type="button" role="tab">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
                 </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link py-2 fw-semibold small" id="registerTabBtn" data-bs-toggle="pill" data-bs-target="#registerPane" type="button" role="tab">
+                    <i class="bi bi-person-plus-fill me-1"></i> Create Account
+                </button>
+            </li>
+        </ul>
+
+        <!-- Alert Notification Box -->
+        <div id="authAlert" class="alert py-2 small d-none" role="alert"></div>
+
+        <div class="tab-content" id="authTabsContent">
+            <!-- TAB 1: Existing Account Login -->
+            <div class="tab-pane fade show active" id="loginPane" role="tabpanel">
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="username">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control border-start-0" id="username" name="username" 
+                                   placeholder="Enter your username" required autofocus value="admin">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label class="form-label small fw-semibold" for="password">Password</label>
+                            <small class="text-muted" style="font-size: 0.72rem;">Admin: admin123</small>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-key"></i></span>
+                            <input type="password" class="form-control border-start-0" id="password" name="password" 
+                                   placeholder="Enter your password" required value="admin123">
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePass('password', this)">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="rememberMe" checked>
+                            <label class="form-check-label small" for="rememberMe">
+                                Remember username
+                            </label>
+                        </div>
+                        <button type="button" class="btn btn-link btn-sm text-decoration-none text-muted p-0" id="themeToggleBtn">
+                            <i id="themeIcon" class="bi bi-sun-fill text-warning"></i> Theme
+                        </button>
+                    </div>
+
+                    <button type="submit" id="btnLoginSubmit" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Workspace &rarr;
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-3 border-top text-center text-muted small">
+                    <p class="mb-1 text-muted" style="font-size: 0.78rem;">Don't have an account yet?</p>
+                    <button type="button" class="btn btn-sm btn-outline-primary px-3" onclick="switchToTab('registerTabBtn')">
+                        <i class="bi bi-person-plus me-1"></i> Register New Account
+                    </button>
+                </div>
             </div>
 
-            <button type="submit" id="btnSubmit" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm">
-                Sign In to Workspace &rarr;
-            </button>
-        </form>
+            <!-- TAB 2: New Account Registration -->
+            <div class="tab-pane fade" id="registerPane" role="tabpanel">
+                <form id="registerForm" onsubmit="handleRegister(event)">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="regFullName">Full Name *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-card-heading"></i></span>
+                            <input type="text" class="form-control border-start-0" id="regFullName" name="fullName" 
+                                   placeholder="e.g. Liayavarshine R" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="regUsername">Username *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-person-at"></i></span>
+                            <input type="text" class="form-control border-start-0" id="regUsername" name="username" 
+                                   placeholder="e.g. liaya" required pattern="[a-zA-Z0-9_.-]{3,30}"
+                                   title="3-30 letters, numbers, hyphens, or underscores">
+                        </div>
+                        <small class="text-muted" style="font-size: 0.7rem;">Used to log into your account.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="regEmail">Email Address *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control border-start-0" id="regEmail" name="email" 
+                                   placeholder="e.g. liaya@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="regPassword">Password *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-shield-lock"></i></span>
+                            <input type="password" class="form-control border-start-0" id="regPassword" name="password" 
+                                   placeholder="At least 6 characters" required minlength="6">
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePass('regPassword', this)">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold" for="regConfirmPassword">Confirm Password *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-body-tertiary border-end-0"><i class="bi bi-check-all"></i></span>
+                            <input type="password" class="form-control border-start-0" id="regConfirmPassword" name="confirmPassword" 
+                                   placeholder="Re-enter password" required minlength="6">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnRegisterSubmit" class="btn btn-success w-100 py-2 fw-semibold shadow-sm">
+                        <i class="bi bi-check-circle me-1"></i> Create My Account &rarr;
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-3 border-top text-center text-muted small">
+                    <p class="mb-1 text-muted" style="font-size: 0.78rem;">Already have an existing account?</p>
+                    <button type="button" class="btn btn-sm btn-outline-secondary px-3" onclick="switchToTab('loginTabBtn')">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Existing Account
+                    </button>
+                </div>
+            </div>
+        </div>
 
         <div class="mt-4 pt-3 border-top text-center text-muted small">
-            <div><i class="bi bi-person-badge-fill me-1 text-primary"></i> <strong>Demo Access</strong></div>
-            <div class="mt-1" style="font-size: 0.75rem;">Demo Credentials: <code>admin</code> / <code>admin123</code></div>
+            <div><i class="bi bi-shield-check text-primary me-1"></i> <strong>Built-in Administrator Access</strong></div>
+            <div class="mt-1" style="font-size: 0.74rem;">Default Admin: <code>admin</code> / <code>admin123</code></div>
         </div>
     </div>
 
     <div class="text-center mt-3 text-muted small">
-        &copy; 2026 Paperclip &bull; Autonomous AI Agent Orchestration
+        &copy; 2026 Paperclip &bull; Autonomous AI Agent Task Orchestration
     </div>
 </div>
 
@@ -81,19 +177,56 @@
 <script src="/assets/js/app.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    // 1. Remembered username
     const savedUser = getCookie('remember_username');
     if (savedUser) {
         document.getElementById('username').value = savedUser;
     }
+
+    // 2. Check URL query params for tab activation
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'register') {
+        switchToTab('registerTabBtn');
+    }
+    if (params.get('msg') === 'logged_out') {
+        showAuthAlert('info', 'You have been signed out successfully.');
+    }
 });
 
+function switchToTab(tabBtnId) {
+    const tabEl = document.getElementById(tabBtnId);
+    if (tabEl) {
+        bootstrap.Tab.getOrCreateInstance(tabEl).show();
+    }
+}
+
+function togglePass(inputId, btn) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    const isPass = el.type === 'password';
+    el.type = isPass ? 'text' : 'password';
+    btn.innerHTML = isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+}
+
+function showAuthAlert(type, message) {
+    const alertBox = document.getElementById('authAlert');
+    alertBox.className = `alert alert-${type} py-2 small`;
+    alertBox.textContent = message;
+    alertBox.classList.remove('d-none');
+}
+
+function clearAuthAlert() {
+    const alertBox = document.getElementById('authAlert');
+    alertBox.classList.add('d-none');
+}
+
+// Handler: Sign In Existing Account
 async function handleLogin(e) {
     e.preventDefault();
-    const btn = document.getElementById('btnSubmit');
-    const alertBox = document.getElementById('loginAlert');
+    clearAuthAlert();
+    const btn = document.getElementById('btnLoginSubmit');
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing In...';
-    alertBox.classList.add('d-none');
 
     const username = document.getElementById('username').value;
     const password = document.getElementById('password').value;
@@ -110,17 +243,61 @@ async function handleLogin(e) {
         if (res.ok && data.success) {
             window.location.href = '/dashboard.html';
         } else {
-            alertBox.textContent = data.error || "We couldn't sign you in. Please check your username and password.";
-            alertBox.classList.remove('d-none');
+            showAuthAlert('danger', data.error || "We couldn't sign you in. Please check your username and password.");
             btn.disabled = false;
-            btn.innerHTML = 'Sign In to Workspace &rarr;';
+            btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Workspace &rarr;';
         }
     } catch (err) {
         console.error('Sign-in error:', err);
-        alertBox.textContent = "We're having trouble connecting right now. Please try again.";
-        alertBox.classList.remove('d-none');
+        showAuthAlert('danger', "We're having trouble connecting right now. Please try again.");
         btn.disabled = false;
-        btn.innerHTML = 'Sign In to Workspace &rarr;';
+        btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Workspace &rarr;';
+    }
+}
+
+// Handler: Create New Account
+async function handleRegister(e) {
+    e.preventDefault();
+    clearAuthAlert();
+
+    const fullName = document.getElementById('regFullName').value;
+    const username = document.getElementById('regUsername').value;
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+    const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+    if (password !== confirmPassword) {
+        showAuthAlert('warning', 'Passwords do not match. Please re-enter.');
+        return;
+    }
+
+    const btn = document.getElementById('btnRegisterSubmit');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating Account...';
+
+    try {
+        const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fullName, username, email, password })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+            showAuthAlert('success', 'Account created! Redirecting to dashboard...');
+            setTimeout(() => {
+                window.location.href = '/dashboard.html';
+            }, 800);
+        } else {
+            showAuthAlert('danger', data.error || "We couldn't create your account right now. Please try again.");
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-circle me-1"></i> Create My Account &rarr;';
+        }
+    } catch (err) {
+        console.error('Registration error:', err);
+        showAuthAlert('danger', "We're having trouble connecting right now. Please try again.");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle me-1"></i> Create My Account &rarr;';
     }
 }
 </script>
