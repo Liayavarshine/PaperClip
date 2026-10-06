@@ -142,8 +142,8 @@
                 <!-- Goals -->
                 <div class="card-surface p-4 mb-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h6 class="fw-bold m-0"><i class="bi bi-bullseye text-primary me-2"></i>Active Organizational Goals</h6>
-                        <a href="/projects.html" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>New Goal</a>
+                        <h6 class="fw-bold m-0" id="goalsHeaderTitle"><i class="bi bi-bullseye text-primary me-2"></i>My Active Goals &amp; Projects</h6>
+                        <a href="/projects.html" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>New Project</a>
                     </div>
                     <div id="goalsContainer">
                         <!-- Populated by JS -->
@@ -184,6 +184,16 @@ async function loadDashboard() {
     try {
         const data = await fetchJsonSafe('/api/dashboard');
 
+        if (data.currentUser) {
+            const isAdm = data.currentUser.isAdmin;
+            const hTitle = document.getElementById('goalsHeaderTitle');
+            if (hTitle) {
+                hTitle.innerHTML = isAdm 
+                    ? '<i class="bi bi-bullseye text-primary me-2"></i>Organization Goals &amp; Projects' 
+                    : '<i class="bi bi-bullseye text-primary me-2"></i>My Active Goals &amp; Projects';
+            }
+        }
+
         if (data.stats) {
             document.getElementById('statTotalAgents').textContent = data.stats.totalAgents;
             document.getElementById('statActiveAgents').textContent = data.stats.activeAgents + ' Active';
@@ -198,24 +208,39 @@ async function loadDashboard() {
 
         // Render projects
         const gDiv = document.getElementById('goalsContainer');
-        gDiv.innerHTML = (data.projects || []).map(p => `
-            <div class="p-3 mb-3 rounded-3 border bg-body-tertiary">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div>
-                        <h6 class="fw-bold mb-1"><a href="/projects.html" class="text-decoration-none">${p.name}</a></h6>
-                        <p class="text-muted small mb-0">${p.goal}</p>
+        if (!data.projects || data.projects.length === 0) {
+            gDiv.innerHTML = `
+                <div class="text-center py-4">
+                    <div class="p-4 rounded-3 border border-secondary-subtle bg-body-tertiary">
+                        <i class="bi bi-briefcase text-primary fs-1 mb-2 d-block opacity-75"></i>
+                        <h6 class="fw-bold text-white mb-1">No Projects Created Yet</h6>
+                        <p class="text-muted small mb-3">You don't have any projects or assigned tasks under your account yet.</p>
+                        <a href="/projects.html" class="btn btn-sm btn-primary fw-semibold px-3">
+                            <i class="bi bi-plus-lg me-1"></i> Create Your First Project
+                        </a>
                     </div>
-                    <span class="badge bg-primary-subtle text-primary">${p.status}</span>
                 </div>
-                <div class="d-flex justify-content-between text-muted small mt-2 mb-1" style="font-size: 0.78rem;">
-                    <span>Progress (${p.completed_tasks || 0}/${p.total_tasks || 0} tasks approved)</span>
-                    <span class="fw-bold">${p.progressPercentage}%</span>
+            `;
+        } else {
+            gDiv.innerHTML = data.projects.map(p => `
+                <div class="p-3 mb-3 rounded-3 border bg-body-tertiary">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h6 class="fw-bold mb-1"><a href="/projects.html" class="text-decoration-none">${p.name}</a></h6>
+                            <p class="text-muted small mb-0">${p.goal}</p>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary">${p.status}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mt-2 mb-1" style="font-size: 0.78rem;">
+                        <span>Progress (${p.completed_tasks || 0}/${p.total_tasks || 0} tasks approved)</span>
+                        <span class="fw-bold">${p.progressPercentage}%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-primary" style="width: ${p.progressPercentage}%"></div>
+                    </div>
                 </div>
-                <div class="progress" style="height: 8px;">
-                    <div class="progress-bar bg-primary" style="width: ${p.progressPercentage}%"></div>
-                </div>
-            </div>
-        `).join('');
+            `).join('');
+        }
 
         // Render top agents
         const aDiv = document.getElementById('agentBudgetsContainer');

@@ -25,12 +25,7 @@ module.exports = async function handler(req, res) {
         myCount = countsRes.rows[0].total_my || 0;
       }
 
-      // If user has 0 personal projects but there are organization projects,
-      // and scope wasn't explicitly set to 'my', default to 'all' so they don't see an empty screen initially
-      let activeScope = scope;
-      if (!req.query.scope && myCount === 0 && allCount > 0) {
-        activeScope = 'all';
-      }
+      const activeScope = req.query.scope || (auth.isAdmin ? 'all' : (auth.userId ? 'my' : 'all'));
 
       // 2. Build Query
       let whereClause = '';

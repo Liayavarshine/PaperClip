@@ -25,7 +25,8 @@ module.exports = async function handler(req, res) {
       `;
       const params = [];
 
-      if (scope === 'my' && auth.userId) {
+      const activeScope = req.query.scope || (auth.isAdmin ? 'all' : (auth.userId ? 'my' : 'all'));
+      if (activeScope === 'my' && auth.userId) {
         params.push(auth.userId);
         sql += ` AND (t.user_id = $${params.length} OR p.user_id = $${params.length})`;
       }
