@@ -1,19 +1,48 @@
-const { query } = require('./db');
+const { query, getAuthUser } = require('./db');
 
 module.exports = async function handler(req, res) {
   const method = req.method;
+  const auth = getAuthUser(req);
+  const isMemberOnly = auth.userId && !auth.isAdmin;
 
   try {
     if (method === 'GET') {
-      const result = await query(`
-        SELECT a.agent_id, a.name, a.role, a.description, a.ai_provider, a.ai_model, 
-               a.status, a.monthly_budget::float, a.used_budget::float, a.parent_agent_id, 
-               a.system_prompt, a.avatar_color, a.created_at, p.name AS parent_name,
-               (SELECT COUNT(*)::int FROM tasks t WHERE t.assigned_agent_id = a.agent_id) AS task_count
-        FROM agents a
-        LEFT JOIN agents p ON a.parent_agent_id = p.agent_id
-        ORDER BY a.agent_id ASC
-      `);
+      let sql = '';
+      const params = [];
+
+      if (isMemberOnly) {
+        params.push(auth.userId);
+        sql = `
+          SELECT a.agent_id, a.name, a.role, a.description, a.ai_provider, a.ai_model, 
+                 a.status, a.monthly_budget::float,
+                 COALESCE(user_spend.cost, 0)::float AS used_budget,
+                 a.parent_agent_id, a.system_prompt, a.avatar_color, a.created_at, p.name AS parent_name,
+                 (SELECT COUNT(*)::int FROM tasks t JOIN projects pr ON t.project_id = pr.project_id WHERE t.assigned_agent_id = a.agent_id AND (t.user_id = $1 OR pr.user_id = $1)) AS task_count
+          FROM agents a
+          LEFT JOIN agents p ON a.parent_agent_id = p.agent_id
+          LEFT JOIN (
+            SELECT t.assigned_agent_id, SUM(tr.execution_cost)::float AS cost
+            FROM tasks t
+            JOIN projects pr ON t.project_id = pr.project_id
+            JOIN task_results tr ON t.task_id = tr.task_id
+            WHERE (t.user_id = $1 OR pr.user_id = $1)
+            GROUP BY t.assigned_agent_id
+          ) user_spend ON a.agent_id = user_spend.assigned_agent_id
+          ORDER BY a.agent_id ASC
+        `;
+      } else {
+        sql = `
+          SELECT a.agent_id, a.name, a.role, a.description, a.ai_provider, a.ai_model, 
+                 a.status, a.monthly_budget::float, a.used_budget::float, a.parent_agent_id, 
+                 a.system_prompt, a.avatar_color, a.created_at, p.name AS parent_name,
+                 (SELECT COUNT(*)::int FROM tasks t WHERE t.assigned_agent_id = a.agent_id) AS task_count
+          FROM agents a
+          LEFT JOIN agents p ON a.parent_agent_id = p.agent_id
+          ORDER BY a.agent_id ASC
+        `;
+      }
+
+      const result = await query(sql, params);
 
       const agents = result.rows.map(a => ({
         ...a,

@@ -63,7 +63,70 @@ module.exports = async function handler(req, res) {
     `;
     const projects = await query(projSql, projParams);
 
-    // 5. Recent activity logs (for user's tasks or system)
+    // 5. Per-User Cost & Budget Calculation
+    let totalBudget = 0;
+    let usedCost = 0;
+
+    if (isMemberOnly) {
+      // Fetch user's individual allocated monthly budget
+      const userBudgetRes = await query(`
+        SELECT COALESCE(monthly_budget, 250.00)::float AS monthly_budget
+        FROM users
+        WHERE user_id = $1
+      `, [auth.userId]);
+      totalBudget = (userBudgetRes.rows[0] && userBudgetRes.rows[0].monthly_budget) || 250.00;
+
+      // Calculate total cost spent strictly on this user's tasks
+      const userCostRes = await query(`
+        SELECT COALESCE(SUM(tr.execution_cost), 0)::float AS user_cost
+        FROM task_results tr
+        JOIN tasks t ON tr.task_id = t.task_id
+        JOIN projects p ON t.project_id = p.project_id
+        WHERE (t.user_id = $1 OR p.user_id = $1)
+      `, [auth.userId]);
+      usedCost = (userCostRes.rows[0] && userCostRes.rows[0].user_cost) || 0.00;
+    } else {
+      // Organization-wide budget for Admin
+      const agRow = agentStats.rows[0] || {};
+      totalBudget = agRow.total_budget || 0;
+      usedCost = agRow.total_used_cost || 0;
+    }
+
+    const budgetPct = totalBudget > 0 ? Math.min(100, Math.round((usedCost / totalBudget) * 100)) : 0;
+
+    // 6. Agent Budget Monitoring (per-user consumption for members)
+    let agentsSql = '';
+    const agentsParams = [];
+
+    if (isMemberOnly) {
+      agentsParams.push(auth.userId);
+      agentsSql = `
+        SELECT 
+          a.agent_id, a.name, a.role, a.status, a.avatar_color,
+          a.monthly_budget::float AS monthly_budget,
+          COALESCE(user_spend.cost, 0)::float AS used_budget
+        FROM agents a
+        LEFT JOIN (
+          SELECT t.assigned_agent_id, SUM(tr.execution_cost)::float AS cost
+          FROM tasks t
+          JOIN projects p ON t.project_id = p.project_id
+          JOIN task_results tr ON t.task_id = tr.task_id
+          WHERE (t.user_id = $1 OR p.user_id = $1)
+          GROUP BY t.assigned_agent_id
+        ) user_spend ON a.agent_id = user_spend.assigned_agent_id
+        ORDER BY a.agent_id ASC
+      `;
+    } else {
+      agentsSql = `
+        SELECT agent_id, name, role, status, monthly_budget::float, used_budget::float, avatar_color
+        FROM agents
+        ORDER BY agent_id ASC
+      `;
+    }
+
+    const agents = await query(agentsSql, agentsParams);
+
+    // 7. Recent activity logs (for user's tasks or system)
     let actSql = `
       SELECT 
         act.activity_id, act.action, act.status, act.details, act.cost::float, act.created_at,
@@ -76,7 +139,7 @@ module.exports = async function handler(req, res) {
     const actParams = [];
     if (isMemberOnly) {
       actParams.push(auth.userId);
-      actSql += ` WHERE (t.user_id = $1 OR p.user_id = $1 OR act.details LIKE '%Liaya%' OR act.task_id IS NULL)`;
+      actSql += ` WHERE (t.user_id = $1 OR p.user_id = $1 OR act.task_id IS NULL)`;
     }
     actSql += `
       ORDER BY act.activity_id DESC
@@ -84,21 +147,9 @@ module.exports = async function handler(req, res) {
     `;
     const activities = await query(actSql, actParams);
 
-    // 6. Agents with budgets
-    const agents = await query(`
-      SELECT agent_id, name, role, status, monthly_budget::float, used_budget::float, avatar_color
-      FROM agents
-      ORDER BY agent_id ASC
-    `);
-
     const agRow = agentStats.rows[0] || {};
     const tkRow = taskStats.rows[0] || {};
     const pRow = projStats.rows[0] || {};
-
-    const totalBudget = agRow.total_budget || 0;
-    const usedCost = agRow.total_used_cost || 0;
-    const budgetPct = totalBudget > 0 ? Math.min(100, Math.round((usedCost / totalBudget) * 100)) : 0;
-
     const displayedProjectsCount = isMemberOnly ? (pRow.my_projects || 0) : (pRow.total_projects || 0);
 
     return res.status(200).json({

@@ -1,4 +1,4 @@
-const { query } = require('./db');
+const { query, getAuthUser } = require('./db');
 
 function generateRoleOutput(role, taskTitle, agentName) {
   const r = (role || '').toLowerCase();
@@ -15,6 +15,7 @@ function generateRoleOutput(role, taskTitle, agentName) {
 }
 
 module.exports = async function handler(req, res) {
+  const auth = getAuthUser(req);
   const taskId = req.query.taskId || (req.body && req.body.taskId);
   const format = req.query.format || (req.headers.accept && req.headers.accept.includes('xml') ? 'xml' : 'json');
 
@@ -24,8 +25,8 @@ module.exports = async function handler(req, res) {
 
   try {
     const taskRes = await query(`
-      SELECT t.task_id, t.title, t.description, t.priority, t.assigned_agent_id,
-             p.name AS project_name, p.goal AS project_goal,
+      SELECT t.task_id, t.title, t.description, t.priority, t.assigned_agent_id, t.user_id,
+             p.name AS project_name, p.goal AS project_goal, p.user_id AS project_owner_id,
              a.name AS agent_name, a.role AS agent_role, a.ai_model, a.system_prompt,
              a.monthly_budget::float AS monthly_budget, a.used_budget::float AS used_budget,
              a.status AS agent_status
@@ -44,18 +45,34 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'No agent assigned to this task' });
     }
 
-    // Budget guardrail check
-    if (t.used_budget >= t.monthly_budget) {
+    // Per-User budget guardrail check
+    const execUserId = auth.userId || t.user_id || t.project_owner_id || 1;
+    const userBudgetRes = await query(`
+      SELECT COALESCE(u.monthly_budget, 250.00)::float AS monthly_budget,
+             COALESCE(SUM(tr.execution_cost), 0)::float AS used_cost
+      FROM users u
+      LEFT JOIN projects p ON u.user_id = p.user_id
+      LEFT JOIN tasks tk ON p.project_id = tk.project_id
+      LEFT JOIN task_results tr ON tk.task_id = tr.task_id
+      WHERE u.user_id = $1
+      GROUP BY u.user_id, u.monthly_budget
+    `, [execUserId]);
+
+    const userBudgetRow = userBudgetRes.rows[0] || {};
+    const userBudget = userBudgetRow.monthly_budget || 250.00;
+    const userSpent = userBudgetRow.used_cost || 0.00;
+
+    if (userSpent >= userBudget) {
       await query(`
         INSERT INTO agent_activity (agent_id, task_id, action, status, details, cost)
         VALUES ($1, $2, 'Budget Limit Blocked', 'Blocked', $3, 0)
-      `, [t.assigned_agent_id, t.task_id, `Execution halted: Agent '${t.agent_name}' exhausted monthly budget`]);
+      `, [t.assigned_agent_id, t.task_id, `Execution halted: User account reached monthly limit (₹${userBudget})`]);
 
       if (format === 'xml') {
         res.setHeader('Content-Type', 'application/xml;charset=UTF-8');
-        return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?><executionResult success="false"><error>Budget Exceeded</error><message>Agent ${t.agent_name} has reached the monthly budget limit.</message></executionResult>`);
+        return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?><executionResult success="false"><error>Budget Exceeded</error><message>Your account monthly AI compute budget limit of ₹${userBudget} has been reached.</message></executionResult>`);
       }
-      return res.status(400).json({ error: 'Budget Exceeded', message: `Agent ${t.agent_name} has reached monthly budget limit.` });
+      return res.status(400).json({ error: 'Budget Exceeded', message: `Your account monthly AI compute budget limit of ₹${userBudget} has been reached.` });
     }
 
     // Retrieve system settings for Groq / Gemini AI execution & cost rate
